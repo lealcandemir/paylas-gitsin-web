@@ -1,8 +1,10 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { CheckCircle2 } from "lucide-react";
+import { Turnstile } from "@marsidev/react-turnstile";
 import { supabase } from "@/lib/supabase";
 
 export default function GirisPage() {
@@ -10,10 +12,30 @@ export default function GirisPage() {
   const [sifre, setSifre] = useState("");
   const [mesaj, setMesaj] = useState("");
   const [yukleniyor, setYukleniyor] = useState(false);
+  const [hesapSilindi, setHesapSilindi] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaSurum, setCaptchaSurum] = useState(0);
+
+  const captchaSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setHesapSilindi(params.get("hesapSilindi") === "1");
+  }, []);
 
   async function girisYap(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (yukleniyor) return;
+
+    if (!captchaSiteKey) {
+      setMesaj("Güvenlik doğrulaması yapılandırılmamış.");
+      return;
+    }
+
+    if (!captchaToken) {
+      setMesaj("Lütfen güvenlik doğrulamasını tamamla.");
+      return;
+    }
 
     setMesaj("");
     setYukleniyor(true);
@@ -22,15 +44,22 @@ export default function GirisPage() {
       const { error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password: sifre,
+        options: {
+          captchaToken,
+        },
       });
 
       if (error) {
         setMesaj("Giriş hatası: " + error.message);
+        setCaptchaToken(null);
+        setCaptchaSurum((v) => v + 1);
       } else {
         window.location.assign("/");
       }
     } catch {
       setMesaj("Bağlantı hatası oluştu. Tekrar dene.");
+      setCaptchaToken(null);
+      setCaptchaSurum((v) => v + 1);
     } finally {
       setYukleniyor(false);
     }
@@ -101,6 +130,30 @@ export default function GirisPage() {
           </p>
         </div>
 
+        {hesapSilindi && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-5 rounded-2xl border border-green-200 bg-green-50 p-5 shadow-sm"
+          >
+            <div className="flex items-start gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
+                <CheckCircle2 size={24} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="font-bold text-green-900">
+                  Hesabın başarıyla silindi
+                </h2>
+                <p className="mt-1 text-sm leading-6 text-green-800">
+                  Paylaş Gitsin hesabın kalıcı olarak silindi. Diğer
+                  kullanıcıların sohbet geçmişi korunabilir. Dilersen
+                  yeniden ücretsiz üye olabilirsin.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="rounded-2xl border border-purple-100 bg-white p-7 shadow-lg sm:p-9">
           <h1 className="text-center text-2xl font-bold">
             Tekrar Hoş Geldin!
@@ -156,9 +209,22 @@ export default function GirisPage() {
               </Link>
             </div>
 
+            <div className="mt-5 flex justify-center">
+              {captchaSiteKey && (
+                <Turnstile
+                  key={captchaSurum}
+                  siteKey={captchaSiteKey}
+                  options={{ theme: "light" }}
+                  onSuccess={(token) => setCaptchaToken(token)}
+                  onExpire={() => setCaptchaToken(null)}
+                  onError={() => setCaptchaToken(null)}
+                />
+              )}
+            </div>
+
             <button
               type="submit"
-              disabled={yukleniyor}
+              disabled={yukleniyor || !captchaSiteKey || !captchaToken}
               className="mt-6 w-full rounded-xl bg-purple-700 p-3.5 font-bold text-white transition hover:bg-purple-800 disabled:opacity-50"
             >
               {yukleniyor ? "Giriş yapılıyor..." : "Giriş Yap"}
