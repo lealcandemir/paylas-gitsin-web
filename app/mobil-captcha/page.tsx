@@ -40,9 +40,10 @@ export default function MobilCaptchaPage() {
             onExpire={() => {
               ilet({ type: "expired" });
             }}
-            onError={() => {
-              setHata("Doğrulama başarısız oldu.");
-              ilet({ type: "error" });
+            onError={(errorCode) => {
+              console.error("TURNSTILE HATA KODU:", errorCode);
+              setHata(`Doğrulama başarısız oldu. Hata kodu: ${errorCode ?? "bilinmiyor"}`);
+              ilet({ type: "error", errorCode });
             }}
           />
         </div>
