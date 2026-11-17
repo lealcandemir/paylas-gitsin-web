@@ -1,39 +1,91 @@
+
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+
+const SOZLESME_SURUMU = "2026-11-07";
+
+const SERBEST_SAYFALAR = [
+  "/sozlesme-onay",
+  "/giris",
+  "/kayit",
+  "/sifremi-unuttum",
+  "/sifre-yenile",
+  "/kvkk",
+  "/gizlilik-politikasi",
+  "/kullanici-sozlesmesi",
+];
 
 export default function SozlesmeKontrol() {
   const pathname = usePathname();
   const router = useRouter();
+  const kontrolNo = useRef(0);
 
   useEffect(() => {
-    let iptal = false;
+    if (!pathname || SERBEST_SAYFALAR.includes(pathname)) {
+      return;
+    }
+
+    let aktif = true;
+    const mevcutKontrol = ++kontrolNo.current;
 
     async function kontrolEt() {
-      const { data: { user } } = await supabase.auth.getUser();
+      try {
+        const {
+          data: { user },
+          error: kullaniciHatasi,
+        } = await supabase.auth.getUser();
 
-      if (iptal || !user) return;
+        if (!aktif || mevcutKontrol !== kontrolNo.current) return;
 
-      const { data, error } = await supabase
-        .from("sozlesme_onaylari")
-        .select("id")
-        .eq("kullanici_id", user.id)
-        .eq("sozlesme_surumu", "2026-10-15")
-        .limit(1);
+        if (kullaniciHatasi || !user) {
+          return;
+        }
 
-      if (!iptal && !error && (!data || data.length === 0)) {
+        const { data, error } = await supabase
+          .from("sozlesme_onaylari")
+          .select("id")
+          .eq("kullanici_id", user.id)
+          .eq("sozlesme_surumu", SOZLESME_SURUMU)
+          .limit(1);
+
+        if (!aktif || mevcutKontrol !== kontrolNo.current) return;
+
+        if (error) {
+          console.error("Sözleşme kontrol hatası:", error.message);
+          return;
+        }
+
+        if (data && data.length > 0) {
+          return;
+        }
+
+        // Sorgu başarılı ve güncel onay bulunamadı.
+        // Yönlendirmeden önce oturumun değişmediğini doğrula.
+        const {
+          data: { user: guncelUser },
+          error: oturumHatasi,
+        } = await supabase.auth.getUser();
+
+        if (!aktif || mevcutKontrol !== kontrolNo.current) return;
+
+        if (oturumHatasi || !guncelUser || guncelUser.id !== user.id) {
+          return;
+        }
+
         router.replace("/sozlesme-onay");
+      } catch (error) {
+        console.error("Sözleşme kontrolü beklenmeyen hata:", error);
       }
     }
 
-    if (pathname !== "/sozlesme-onay") {
-      kontrolEt();
-    }
+    void kontrolEt();
 
     return () => {
-      iptal = true;
+      aktif = false;
+      kontrolNo.current++;
     };
   }, [pathname, router]);
 
