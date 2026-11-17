@@ -280,7 +280,7 @@ export default function Home() {
         .from("sozlesme_onaylari")
         .select("id")
         .eq("kullanici_id", user.id)
-        .eq("sozlesme_surumu", "2026-10-15")
+        .eq("sozlesme_surumu", "2026-11-07")
         .limit(1);
 
       if (!aktif) return;
