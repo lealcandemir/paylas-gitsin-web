@@ -15,17 +15,25 @@ import {
   Clock3,
   CalendarDays,
   LogOut,
+  Trash2,
   Save,
   ShieldCheck,
   ShieldAlert,
   Pencil,
   RefreshCw,
+  AlertTriangle,
+  X,
+  Loader2,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 type IlanDurumu = {
   id: number | string;
   durum: string;
+  baslik: string | null;
+  foto_url: string | null;
+  fotograf_url: string | null;
+  fotograflar: unknown;
 };
 
 type KullaniciUyarisi = {
@@ -35,6 +43,22 @@ type KullaniciUyarisi = {
   olusturulma_tarihi: string;
   gecerlilik_bitis_tarihi: string;
 };
+
+function ilanKapakFotografi(ilan: IlanDurumu): string | null {
+  const adaylar: unknown[] = [ilan.foto_url, ilan.fotograf_url];
+  let liste: unknown = ilan.fotograflar;
+  if (typeof liste === "string") {
+    try { liste = JSON.parse(liste); } catch { adaylar.push(liste); liste = null; }
+  }
+  if (Array.isArray(liste)) adaylar.push(...liste);
+  for (const aday of adaylar) {
+    const url = typeof aday === "string" ? aday :
+      aday && typeof aday === "object" ?
+      (aday as Record<string, unknown>).url ?? (aday as Record<string, unknown>).publicUrl ?? (aday as Record<string, unknown>).uri : null;
+    if (typeof url === "string" && /^https?:\/\//i.test(url)) return url;
+  }
+  return null;
+}
 
 function tarihYaz(tarih: string) {
   return new Date(tarih).toLocaleString("tr-TR", {
@@ -61,6 +85,7 @@ export default function Profil() {
   const [uyelikTarihi, setUyelikTarihi] = useState("");
 
   const [ilanlar, setIlanlar] = useState<IlanDurumu[]>([]);
+  const [seciliIlanFiltresi, setSeciliIlanFiltresi] = useState<string | null>(null);
 
   const [uyarilar, setUyarilar] = useState<KullaniciUyarisi[]>([]);
   const [uyariYukleniyor, setUyariYukleniyor] = useState(false);
@@ -71,6 +96,15 @@ export default function Profil() {
 
   const [yukleniyor, setYukleniyor] = useState(true);
   const [kaydediliyor, setKaydediliyor] = useState(false);
+  const [silmePenceresiAcik, setSilmePenceresiAcik] = useState(false);
+  const [silmeOnayi, setSilmeOnayi] = useState("");
+  const [silmeAsamasi, setSilmeAsamasi] = useState<1 | 2>(1);
+  const [hesapSiliniyor, setHesapSiliniyor] = useState(false);
+  const [silmeHatasi, setSilmeHatasi] = useState("");
+
+  const filtrelenmisIlanlar = seciliIlanFiltresi === "tum"
+    ? ilanlar
+    : ilanlar.filter((ilan) => ilan.durum === seciliIlanFiltresi);
 
   const toplamIlan = ilanlar.length;
   const yayindakiIlan = ilanlar.filter(
@@ -148,7 +182,7 @@ export default function Profil() {
 
           supabase
             .from("ilanlar")
-            .select("id, durum")
+            .select("id, durum, baslik, foto_url, fotograf_url, fotograflar")
             .eq("kullanici_id", user.id),
         ]);
 
@@ -429,6 +463,58 @@ export default function Profil() {
     window.location.replace("/");
   }
 
+  async function hesabiKaliciSil() {
+    if (hesapSiliniyor || silmeAsamasi !== 2 || silmeOnayi !== "HESABIMI SİL" || !kullaniciId) return;
+
+    setHesapSiliniyor(true);
+    setSilmeHatasi("");
+
+    try {
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+      if (sessionError || !sessionData.session) {
+        throw new Error("Oturumun sona ermiş. Lütfen yeniden giriş yap.");
+      }
+
+      if (sessionData.session.user.id !== kullaniciId) {
+        throw new Error("Oturum ile profil hesabı eşleşmiyor.");
+      }
+
+      const { data, error } = await supabase.functions.invoke("hesap-sil", {
+        method: "POST",
+      });
+
+      if (error || !data?.success) {
+        const kod = data?.error;
+        if (kod === "TEST_USER_ONLY") {
+          throw new Error("Hesap silme özelliği şu anda yalnızca test hesabında açık.");
+        }
+        if (kod === "ISLEM_DEVAM_EDIYOR") {
+          throw new Error("Hesap silme işlemi devam ediyor. Lütfen bekle.");
+        }
+        if (data?.recoveryRequired) {
+          throw new Error("Silme işleminin sonucu kontrol edilmeli. Lütfen tekrar silme denemesi yapmadan destek ekibiyle iletişime geç.");
+        }
+        throw new Error(
+          typeof kod === "string"
+            ? `Hesap silinemedi: ${kod}`
+            : error?.message || "Hesap silinemedi. Lütfen tekrar dene."
+        );
+      }
+
+      // Auth kaydı sunucuda silindi. Yerel oturumu temizle.
+      await supabase.auth.signOut({ scope: "local" });
+      window.location.replace("/giris?hesapSilindi=1");
+    } catch (err) {
+      setSilmeHatasi(
+        err instanceof Error ? err.message : "Beklenmeyen bir hata oluştu."
+      );
+    } finally {
+      setHesapSiliniyor(false);
+    }
+  }
+
   if (yukleniyor) {
     return (
       <main className="min-h-screen bg-[#FAF7FF] p-10 text-slate-600">
@@ -528,58 +614,62 @@ export default function Profil() {
           </div>
         </section>
 
-        {/* İSTATİSTİKLER */}
-        <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {/* TIKLANABİLİR İLAN İSTATİSTİKLERİ */}
+        <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="İlan durumuna göre filtrele">
           {[
-            {
-              baslik: "Toplam ilan",
-              sayi: toplamIlan,
-              ikon: <Package size={22} />,
-              renk: "text-purple-700",
-              zemin: "bg-purple-100",
-            },
-            {
-              baslik: "Yayında",
-              sayi: yayindakiIlan,
-              ikon: <CheckCircle2 size={22} />,
-              renk: "text-green-700",
-              zemin: "bg-green-100",
-            },
-            {
-              baslik: "Teslim edildi",
-              sayi: teslimEdilen,
-              ikon: <Package size={22} />,
-              renk: "text-orange-700",
-              zemin: "bg-orange-100",
-            },
-            {
-              baslik: "Onay bekliyor",
-              sayi: onayBekleyen,
-              ikon: <Clock3 size={22} />,
-              renk: "text-amber-700",
-              zemin: "bg-amber-100",
-            },
+            { baslik: "Toplam ilan", filtre: "tum", sayi: toplamIlan, ikon: <Package size={22} />, renk: "text-purple-700", zemin: "bg-purple-100" },
+            { baslik: "Yayında", filtre: "aktif", sayi: yayindakiIlan, ikon: <CheckCircle2 size={22} />, renk: "text-green-700", zemin: "bg-green-100" },
+            { baslik: "Teslim edildi", filtre: "teslim_edildi", sayi: teslimEdilen, ikon: <Package size={22} />, renk: "text-orange-700", zemin: "bg-orange-100" },
+            { baslik: "Onay bekliyor", filtre: "onay_bekliyor", sayi: onayBekleyen, ikon: <Clock3 size={22} />, renk: "text-amber-700", zemin: "bg-amber-100" },
           ].map((kart) => (
-            <div
-              key={kart.baslik}
-              className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"
+            <button
+              type="button"
+              key={kart.filtre}
+              onClick={() => setSeciliIlanFiltresi((eski) => eski === kart.filtre ? null : kart.filtre)}
+              aria-pressed={seciliIlanFiltresi === kart.filtre}
+              className={`rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600 ${seciliIlanFiltresi === kart.filtre ? "border-purple-600 ring-2 ring-purple-200" : "border-slate-100"}`}
             >
-              <div
-                className={`flex h-11 w-11 items-center justify-center rounded-xl ${kart.zemin} ${kart.renk}`}
-              >
-                {kart.ikon}
-              </div>
-
-              <p className="mt-4 text-3xl font-extrabold">
-                {kart.sayi}
-              </p>
-
-              <p className="mt-1 text-sm text-slate-500">
-                {kart.baslik}
-              </p>
-            </div>
+              <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${kart.zemin} ${kart.renk}`}>{kart.ikon}</div>
+              <p className="mt-4 text-3xl font-extrabold">{kart.sayi}</p>
+              <p className="mt-1 text-sm text-slate-500">{kart.baslik}</p>
+              <p className="mt-2 text-xs font-semibold text-purple-700">{seciliIlanFiltresi === kart.filtre ? "Listeyi kapat ↑" : "İlanları göster →"}</p>
+            </button>
           ))}
         </section>
+
+        {seciliIlanFiltresi !== null && (
+          <section className="mt-4 rounded-3xl border border-purple-100 bg-white p-5 shadow-sm sm:p-6" aria-live="polite">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-bold text-purple-900">
+                {seciliIlanFiltresi === "tum" ? "Tüm İlanlarım" : seciliIlanFiltresi === "aktif" ? "Yayındaki İlanlarım" : seciliIlanFiltresi === "teslim_edildi" ? "Teslim Edilen İlanlarım" : "Onay Bekleyen İlanlarım"}
+                <span className="ml-2 text-sm font-medium text-slate-500">({filtrelenmisIlanlar.length})</span>
+              </h2>
+              <button type="button" onClick={() => setSeciliIlanFiltresi(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="İlan listesini kapat"><X size={19} /></button>
+            </div>
+            {filtrelenmisIlanlar.length === 0 ? (
+              <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Bu kategoride henüz ilanın bulunmuyor.</p>
+            ) : (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {filtrelenmisIlanlar.map((ilan) => (
+                  <Link key={ilan.id} href={`/ilan/${ilan.id}`} className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-purple-300 hover:bg-purple-50 hover:shadow-sm">
+                    <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-purple-50 sm:h-24 sm:w-24">
+                      {ilanKapakFotografi(ilan) ? (
+                        <img src={ilanKapakFotografi(ilan)!} alt={ilan.baslik ? `${ilan.baslik} ilan fotoğrafı` : "İlan fotoğrafı"} loading="lazy" className="h-full w-full object-cover" />
+                      ) : (
+                        <Package size={28} className="text-purple-300" aria-label="Fotoğraf yok" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-sm font-bold text-slate-900 sm:text-base">{ilan.baslik || `İlan #${ilan.id}`}</p>
+                      <p className="mt-2 text-xs font-medium text-slate-500">{ilan.durum === "aktif" ? "Yayında" : ilan.durum === "teslim_edildi" ? "Teslim edildi" : ilan.durum === "onay_bekliyor" ? "Onay bekliyor" : ilan.durum === "reddedildi" ? "Reddedildi" : ilan.durum}</p>
+                      <span className="mt-2 inline-block text-xs font-semibold text-purple-700 group-hover:underline">İlanı görüntüle →</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(310px,1fr)]">
           <div className="min-w-0 lg:col-start-2 lg:row-start-1">
@@ -1013,10 +1103,172 @@ export default function Profil() {
             <LogOut size={19} />
             Çıkış Yap
           </button>
-        </section>
+
+          <div className="mt-6 border-t border-slate-100 pt-5">
+            <div className="flex items-center gap-2 text-red-700">
+              <ShieldAlert size={19} />
+              <h3 className="text-base font-bold">Hesap Yönetimi</h3>
+            </div>
+            <p className="mt-3 text-sm font-semibold text-slate-900">
+              Hesabını kalıcı olarak sil
+            </p>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Hesabın, ilanların ve yüklediğin fotoğraflar kalıcı olarak kaldırılır.
+              Diğer kullanıcıların eski sohbet geçmişi anonimleştirilerek korunabilir.
+              Bu işlem geri alınamaz.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSilmeOnayi("");
+                setSilmeAsamasi(1);
+                setSilmeHatasi("");
+                setSilmePenceresiAcik(true);
+              }}
+              disabled={kaydediliyor || hesapSiliniyor}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-red-300 bg-white px-5 py-3 font-semibold text-red-700 transition hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Trash2 size={19} />
+              Hesabımı Kalıcı Olarak Sil
+            </button>
+            <p className="mt-2 text-xs text-slate-500">
+              Devam etmeden önce silme işlemini ayrıca onaylaman gerekir.
+            </p>
           </div>
+        </section>
+           </div>
         </div>
       </div>
+
+      {silmePenceresiAcik && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 px-4 py-8 backdrop-blur-sm"
+          role="presentation"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !hesapSiliniyor) {
+              setSilmePenceresiAcik(false);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="hesap-sil-baslik"
+            className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl sm:p-8"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-100 text-red-700">
+                <AlertTriangle size={25} />
+              </div>
+              <button
+                type="button"
+                onClick={() => setSilmePenceresiAcik(false)}
+                disabled={hesapSiliniyor}
+                aria-label="Pencereyi kapat"
+                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <p className="mt-5 text-xs font-bold uppercase tracking-wide text-red-700">
+              {silmeAsamasi === 1 ? "1. Aşama / 2 — Bilgilendirme" : "2. Aşama / 2 — Kesin onay"}
+            </p>
+            <h2 id="hesap-sil-baslik" className="mt-2 text-2xl font-extrabold text-slate-900">
+              {silmeAsamasi === 1
+                ? "Hesabını kalıcı olarak silmek istiyor musun?"
+                : "Hesap silme işlemini kesin olarak onayla"}
+            </h2>
+
+            {silmeAsamasi === 1 ? (
+              <>
+                <p className="mt-3 text-sm leading-6 text-slate-600">
+                  Hesabını silersen profilin, ilanların ve yüklediğin fotoğraflar
+                  kalıcı olarak kaldırılır. Diğer kullanıcıların eski sohbet
+                  geçmişi kimliğin anonimleştirilerek korunabilir.
+                </p>
+                <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-800">
+                  <p className="font-bold">Bu işlem geri alınamaz.</p>
+                  <p className="mt-1">Devam etmen hesabını henüz silmez. Sonraki ekranda ayrıca onay vermen gerekir.</p>
+                </div>
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => setSilmePenceresiAcik(false)}
+                    className="rounded-xl border border-slate-200 px-4 py-3 font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Vazgeç
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSilmeOnayi("");
+                      setSilmeHatasi("");
+                      setSilmeAsamasi(2);
+                    }}
+                    className="rounded-xl bg-red-600 px-4 py-3 font-bold text-white hover:bg-red-700"
+                  >
+                    Devam Et
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="mt-3 text-sm leading-6 text-slate-600">
+                  Son onaydan sonra hesabının silinmesi için sunucuya istek gönderilir.
+                  Bu işlem geri alınamaz.
+                </p>
+                <div className="mt-5 rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-800">
+                  <p className="font-semibold">Kalıcı silmeyi onaylamak için aşağıdaki metni yaz:</p>
+                  <p className="mt-2 select-all font-extrabold tracking-wide">HESABIMI SİL</p>
+                </div>
+                <label htmlFor="hesap-sil-onay" className="mt-5 block text-sm font-semibold text-slate-800">
+                  Onay metni
+                </label>
+                <input
+                  id="hesap-sil-onay"
+                  type="text"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={silmeOnayi}
+                  onChange={(e) => setSilmeOnayi(e.target.value)}
+                  disabled={hesapSiliniyor}
+                  placeholder="HESABIMI SİL"
+                  className="mt-2 w-full rounded-xl border border-slate-200 p-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 disabled:opacity-50"
+                />
+                {silmeHatasi && (
+                  <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                    {silmeHatasi}
+                  </p>
+                )}
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSilmeAsamasi(1);
+                      setSilmeOnayi("");
+                      setSilmeHatasi("");
+                    }}
+                    disabled={hesapSiliniyor}
+                    className="rounded-xl border border-slate-200 px-4 py-3 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                  >
+                    Geri Dön
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void hesabiKaliciSil()}
+                    disabled={hesapSiliniyor || silmeOnayi !== "HESABIMI SİL"}
+                    className="flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 font-bold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {hesapSiliniyor ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}
+                    {hesapSiliniyor ? "Siliniyor..." : "Hesabımı Kalıcı Sil"}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   );
 }
