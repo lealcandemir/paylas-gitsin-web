@@ -1,10 +1,8 @@
-
 "use client";
 
 import { supabase } from "@/lib/supabase";
 import HareketliVitrin from "./HareketliVitrin";
 import HaritaModal from "./HaritaModal";
-import { useRouter } from "next/navigation";
 import {
   UserRound,
   ChevronDown,
@@ -224,7 +222,6 @@ function AcilIlanKarti({
 }
 
 export default function Home() {
-  const router = useRouter();
 
   const [
     okunmamisBildirimSayisi,
@@ -265,53 +262,8 @@ export default function Home() {
     return () => window.clearInterval(zamanlayici);
   }, []);
 
-  // Sözleşme onayı kontrolü
-  useEffect(() => {
-    let aktif = true;
-
-    async function sozlesmeKontrol() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user || !aktif) return;
-
-      const { data, error } = await supabase
-        .from("sozlesme_onaylari")
-        .select("id")
-        .eq("kullanici_id", user.id)
-        .eq("sozlesme_surumu", "2026-11-07")
-        .limit(1);
-
-      if (!aktif) return;
-
-      if (error) {
-        console.error(
-          "Sözleşme kontrol hatası:",
-          error.message
-        );
-        return;
-      }
-
-      if (!data || data.length === 0) {
-        router.replace("/sozlesme-onay");
-      }
-    }
-
-    void sozlesmeKontrol();
-
-    const { data: abonelik } =
-      supabase.auth.onAuthStateChange(() => {
-        setTimeout(() => {
-          if (aktif) void sozlesmeKontrol();
-        }, 0);
-      });
-
-    return () => {
-      aktif = false;
-      abonelik.subscription.unsubscribe();
-    };
-  }, [router]);
+  // Sözleşme kontrolü, onay sayfasıyla çakışan yönlendirme döngüsünü
+  // önlemek için burada çalıştırılmaz. Koruma tek bir merkezi akışa taşınmalıdır.
 
   // Bildirim sayısı
   useEffect(() => {
@@ -429,12 +381,7 @@ export default function Home() {
           void mesajBildirimleriniGetir();
         }
       )
-      .subscribe((durum) => {
-        console.log(
-          "Canlı mesaj bağlantısı:",
-          durum
-        );
-      });
+      .subscribe();
 
     return () => {
       aktif = false;
