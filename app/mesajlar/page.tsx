@@ -440,6 +440,17 @@ function OzelSohbetFotografi({ yol }: { yol: string }) {
 
 }
 
+// Yalnızca aynı sekmedeki bellekte tutulur; kalıcı depolama kullanılmaz.
+// Kullanıcı kimliği sunucudan doğrulanmadan önbellek ekrana basılmaz.
+type MesajlarOnbellek = {
+  kullaniciId: string;
+  mesajlar: Mesaj[];
+  durumlar: Record<string, SohbetDurumu>;
+  profiller: Record<string, SohbetProfili>;
+  ilanlar: Record<number, SohbetIlani>;
+};
+let mesajlarOnbellek: MesajlarOnbellek | null = null;
+
 // ==============================
 
 // ANA SAYFA
@@ -522,6 +533,18 @@ export default function MesajlarSayfasi() {
 
   );
 
+  // Bir sonraki sekme dönüşünde listeyi aynı kullanıcı için koru.
+  useEffect(() => {
+    if (!kullaniciId || yukleniyor || durumlarYukleniyor || hata) return;
+    mesajlarOnbellek = {
+      kullaniciId,
+      mesajlar,
+      durumlar: sohbetDurumlari,
+      profiller: sohbetProfilleri,
+      ilanlar: sohbetIlanlari,
+    };
+  }, [kullaniciId, yukleniyor, durumlarYukleniyor, hata, mesajlar, sohbetDurumlari, sohbetProfilleri, sohbetIlanlari]);
+
   // ==============================
 
   // MESAJLARI GETİR
@@ -592,6 +615,22 @@ export default function MesajlarSayfasi() {
 
       }
 
+      // Yetkili kullanıcı doğrulandıktan sonra önceki listeyi anında geri getir.
+      const onbellek = mesajlarOnbellek;
+      if (onbellek && onbellek.kullaniciId === user.id) {
+        setMesajlar(onbellek.mesajlar);
+        setSohbetDurumlari(onbellek.durumlar);
+        setSohbetProfilleri(onbellek.profiller);
+        setSohbetIlanlari(onbellek.ilanlar);
+        setDurumlarYukleniyor(false);
+        setYukleniyor(false);
+        setKullaniciId(user.id);
+        // Görünür liste korunurken verileri sessizce güncelle.
+        void mesajlariGetir();
+        return;
+      }
+      // Başka kullanıcıya ait içerik asla gösterilmesin.
+      mesajlarOnbellek = null;
       setKullaniciId(user.id);
 
       await mesajlariGetir();
@@ -684,7 +723,10 @@ export default function MesajlarSayfasi() {
 
     async function durumlariGetir() {
 
-      setDurumlarYukleniyor(true);
+      // Önceden doğrulanmış listeyi yenileme sırasında gizleme.
+      if (!mesajlarOnbellek || mesajlarOnbellek.kullaniciId !== kullaniciId) {
+        setDurumlarYukleniyor(true);
+      }
 
       if (ids.length === 0) {
 
