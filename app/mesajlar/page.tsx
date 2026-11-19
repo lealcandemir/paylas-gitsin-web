@@ -1892,19 +1892,6 @@ export default function MesajlarSayfasi() {
 
   // ==============================
 
-  // Tek bir yükleme ekranı: oturum, mesajlar ve sohbet erişim
-  // kontrolleri tamamlanınca konuşmalar doğrudan açılır.
-  if (yukleniyor || durumlarYukleniyor) {
-    return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#FAF7FF] px-4">
-        <div className="text-center" role="status" aria-live="polite">
-          <MessageCircle size={42} className="mx-auto mb-4 animate-pulse text-purple-600" />
-          <p className="font-semibold text-slate-600">Mesajların yükleniyor...</p>
-        </div>
-      </main>
-    );
-  }
-
   // ==============================
 
   // SAYFA
@@ -1971,6 +1958,16 @@ export default function MesajlarSayfasi() {
 
         </div>
 
+        {/* Başlık ve sayfa zemini yükleme boyunca sabit kalır. */}
+        {(yukleniyor || durumlarYukleniyor) ? (
+          <div className="flex h-[min(78vh,780px)] min-h-[520px] items-center justify-center rounded-3xl border border-purple-100 bg-white shadow-lg" role="status" aria-live="polite">
+            <div className="text-center">
+              <MessageCircle size={38} className="mx-auto mb-4 animate-pulse text-purple-600" />
+              <p className="font-semibold text-slate-600">Mesajların yükleniyor...</p>
+            </div>
+          </div>
+        ) : (
+          <>
         {/* HATALAR */}
 
         {hata && (
@@ -2927,6 +2924,8 @@ export default function MesajlarSayfasi() {
 
         )}
 
+          </>
+        )}
       </div>
 
       {/* ============================== */}
