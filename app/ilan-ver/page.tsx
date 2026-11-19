@@ -52,6 +52,32 @@ const kategoriler = [
 const acilSureler: AcilSure[] = [6, 12, 24, 48];
 
 export default function IlanVer() {
+  const [oturumKontrolEdiliyor, setOturumKontrolEdiliyor] = useState(true);
+
+  useEffect(() => {
+    let aktif = true;
+
+    async function kontrolEt() {
+      try {
+        const { data: { user }, error } = await supabase.auth.getUser();
+        if (!aktif) return;
+        if (error || !user) {
+          window.location.replace("/giris?next=%2Filan-ver");
+          return;
+        }
+        setOturumKontrolEdiliyor(false);
+      } catch {
+        if (aktif) window.location.replace("/giris?next=%2Filan-ver");
+      }
+    }
+
+    void kontrolEt();
+    return () => { aktif = false; };
+  }, []);
+
+  const [adim, setAdim] = useState<1 | 2 | 3>(1);
+  const [kargoVar, setKargoVar] = useState(false);
+  const [telefonGoster, setTelefonGoster] = useState(false);
   const [baslik, setBaslik] = useState("");
   const [aciklama, setAciklama] = useState("");
   const [kategori, setKategori] = useState("");
@@ -134,10 +160,32 @@ export default function IlanVer() {
     });
   }
 
+  function sonrakiAdim() {
+    if (!baslik.trim() || !aciklama.trim() || !kategori || !sehir || !ilce || !konum) {
+      alert("Önce başlık, açıklama, kategori, il/ilçe ve harita teslim noktasını tamamla.");
+      setAdim(1);
+      return;
+    }
+    setAdim((onceki) => onceki === 1 ? 2 : 3);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function fotografTasi(index: number, yon: -1 | 1) {
+    const hedef = index + yon;
+    if (hedef < 0 || hedef >= fotograflar.length) return;
+    setFotograflar((onceki) => {
+      const yeni = [...onceki];
+      [yeni[index], yeni[hedef]] = [yeni[hedef], yeni[index]];
+      return yeni;
+    });
+    setKapakIndex((onceki) => onceki === index ? hedef : onceki === hedef ? index : onceki);
+  }
+
   async function ilanOlustur(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (kaydediliyor) return;
+    if (adim !== 3) return;
 
     if (!sehir || !ilce) {
       alert("Lütfen il ve ilçe seç.");
@@ -273,16 +321,17 @@ export default function IlanVer() {
 
       const { error } = await supabase
         .from("ilanlar")
-        .insert({
+        .insert({telefon_goster: telefonGoster,
           baslik: String(formData.get("baslik") ?? ""),
-          aciklama: String(
-            formData.get("aciklama") ?? ""
-          ),
+          aciklama: kargoVar
+            ? `${aciklama.trim()}\n\nTeslimat: Elden teslim veya kargo (kargo ücreti ve koşulları alıcıyla kararlaştırılır).`
+            : aciklama.trim(),
           kategori: String(formData.get("kategori") ?? ""),
           sehir: String(formData.get("sehir") ?? ""),
           il: String(formData.get("sehir") ?? ""),
           ilce: String(formData.get("ilce") ?? ""),
           kullanici_id: user.id,
+          foto_url: fotografUrlListesi[0] ?? null,
           fotograf_url: fotografUrlListesi[0] ?? null,
           fotograflar: fotografUrlListesi,
           durum: "onay_bekliyor",
@@ -318,10 +367,18 @@ export default function IlanVer() {
     }
   }
 
+  if (oturumKontrolEdiliyor) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#FAF7FF]">
+        <p className="font-semibold text-purple-700">Oturum kontrol ediliyor...</p>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-[#FAF7FF] text-slate-900">
       <header className="border-b border-purple-100 bg-white p-5">
-        <div className="mx-auto flex max-w-3xl items-center justify-between">
+        <div className="mx-auto flex max-w-7xl items-center justify-between">
           <Link
             href="/"
             className="font-semibold text-purple-700"
@@ -335,7 +392,7 @@ export default function IlanVer() {
         </div>
       </header>
 
-      <section className="mx-auto max-w-3xl px-4 py-10">
+      <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
         <div className="mb-8">
           <h2 className="text-3xl font-extrabold">
             Bir eşyanı paylaş 💜
@@ -349,8 +406,29 @@ export default function IlanVer() {
 
         <form
           onSubmit={ilanOlustur}
-          className="space-y-6 rounded-3xl border border-purple-100 bg-white p-6 shadow-sm md:p-9"
+          className="space-y-6 rounded-3xl border border-purple-100 bg-white p-5 shadow-sm sm:p-7 lg:p-10"
         >
+          <div className="rounded-3xl bg-purple-700 p-5 text-white">
+            <h3 className="text-center text-xl font-extrabold">İlan Ver</h3>
+            <div className="mt-5 grid grid-cols-3 gap-2">
+              {(["İlan Bilgileri", "Fotoğraflar", "Onay"] as const).map((etiket, index) => {
+                const hedef = (index + 1) as 1 | 2 | 3;
+                return (
+                  <button key={etiket} type="button" disabled={kaydediliyor}
+                    onClick={() => {
+                      if (hedef === 1) setAdim(1);
+                      else if (!baslik.trim() || !aciklama.trim() || !kategori || !sehir || !ilce || !konum) {
+                        alert("Önce ilan bilgilerini ve harita konumunu tamamla."); setAdim(1);
+                      } else setAdim(hedef);
+                    }} className="flex flex-col items-center gap-2 text-center text-xs font-semibold">
+                    <span className={`flex h-9 w-9 items-center justify-center rounded-full font-extrabold ${adim === hedef ? "bg-orange-500 text-white" : "bg-white text-purple-700"}`}>{hedef}</span>
+                    {etiket}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className={adim === 1 ? "space-y-6" : "hidden"}>
           {/* İLAN TÜRÜ SEÇİMİ */}
           <div className="rounded-3xl border border-purple-100 bg-[#FAF8FF] p-5">
             <h3 className="text-lg font-extrabold text-purple-900">
@@ -629,6 +707,60 @@ export default function IlanVer() {
             </div>
           </div>
 
+          <div className="rounded-2xl border border-purple-100 bg-purple-50 p-5">
+            <h3 className="text-lg font-extrabold text-purple-900">Teslimat Yöntemi</h3>
+            <p className="mt-1 text-sm text-slate-600">Eşyayı nasıl teslim etmek istersin?</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <button type="button" disabled={kaydediliyor} onClick={() => setKargoVar(false)}
+                className={`rounded-xl border-2 p-4 text-left ${!kargoVar ? "border-purple-600 bg-white" : "border-purple-100 bg-white/70"}`}>
+                <strong className="block">🤝 Yalnızca elden teslim</strong>
+                <span className="mt-1 block text-xs text-slate-500">Alıcıyla seçtiğin teslim noktasında buluşursun.</span>
+              </button>
+              <button type="button" disabled={kaydediliyor} onClick={() => setKargoVar(true)}
+                className={`rounded-xl border-2 p-4 text-left ${kargoVar ? "border-orange-500 bg-orange-50" : "border-purple-100 bg-white"}`}>
+                <strong className="block">📦 Elden teslim veya kargo</strong>
+                <span className="mt-1 block text-xs text-slate-500">İstersen kargoyla da gönderebilirsin.</span>
+              </button>
+            </div>
+            {kargoVar && <p className="mt-3 rounded-xl bg-orange-50 p-3 text-sm text-orange-900">Kargo ücretini ve gönderim koşullarını alıcıyla mesajlaşarak kararlaştırırsın. Paylaş Gitsin kargo siparişi oluşturmaz veya ödeme almaz.</p>}
+          </div>
+          {/* TELEFON PAYLAŞIM TERCİHİ */}
+                <div className="rounded-2xl border border-purple-200 bg-purple-50 p-5">
+    <button
+      type="button"
+      role="switch"
+      aria-checked={telefonGoster}
+      disabled={kaydediliyor}
+      onClick={() => setTelefonGoster((onceki) => !onceki)}
+      className="flex w-full items-center justify-between gap-4 text-left"
+    >
+      <span className="font-bold text-purple-900">
+        📞 Telefon Numaramı Göster
+      </span>
+
+      <span
+        className={`relative h-7 w-12 shrink-0 rounded-full transition ${
+          telefonGoster ? "bg-purple-700" : "bg-gray-300"
+        }`}
+      >
+        <span
+          className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition ${
+            telefonGoster ? "left-6" : "left-1"
+          }`}
+        />
+      </span>
+    </button>
+
+    <p className="mt-3 text-xs leading-5 text-slate-600">
+      {telefonGoster
+        ? "Telefon numaran, profilindeki paylaşım izni de açıksa, yalnızca bu ilan üzerinden iletişim kuran ve engellenmemiş kullanıcılara gösterilebilir."
+        : "Telefon numaran bu ilanda gizli tutulacak."}
+    </p>
+  </div>
+          <button type="button" disabled={kaydediliyor} onClick={sonrakiAdim}
+            className="w-full rounded-xl bg-purple-700 px-5 py-4 font-bold text-white hover:bg-purple-800">Devam Et: Fotoğraflar →</button>
+          </div>
+          <div className={adim === 2 ? "space-y-6" : "hidden"}>
           {/* FOTOĞRAFLAR */}
           <div>
             <label
@@ -661,7 +793,7 @@ export default function IlanVer() {
             </p>
 
             {fotograflar.length > 0 && (
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {fotograflar.map((dosya, index) => (
                   <div
                     key={`${dosya.name}-${dosya.lastModified}-${index}`}
@@ -709,6 +841,10 @@ export default function IlanVer() {
                           : "Kapak yap"}
                       </button>
 
+                      <div className="grid grid-cols-2 gap-2">
+                        <button type="button" disabled={kaydediliyor || index === 0} onClick={() => fotografTasi(index, -1)} className="rounded-lg border border-purple-200 px-2 py-2 text-xs font-semibold text-purple-700 disabled:opacity-30">← Öne al</button>
+                        <button type="button" disabled={kaydediliyor || index === fotograflar.length - 1} onClick={() => fotografTasi(index, 1)} className="rounded-lg border border-purple-200 px-2 py-2 text-xs font-semibold text-purple-700 disabled:opacity-30">Sona al →</button>
+                      </div>
                       <button
                         type="button"
                         onClick={() => fotografSil(index)}
@@ -724,12 +860,31 @@ export default function IlanVer() {
             )}
           </div>
 
+          <div className="flex gap-3">
+            <button type="button" onClick={() => setAdim(1)} className="flex-1 rounded-xl border border-purple-200 py-4 font-bold text-purple-700">← Geri</button>
+            <button type="button" onClick={sonrakiAdim} className="flex-1 rounded-xl bg-purple-700 py-4 font-bold text-white">Devam Et: Onay →</button>
+          </div>
+          </div>
+          <div className={adim === 3 ? "space-y-6" : "hidden"}>
+            <div className="rounded-2xl border border-purple-100 bg-purple-50 p-5">
+              <h3 className="text-lg font-extrabold text-purple-900">İlanını Kontrol Et</h3>
+              <p className="mt-2 text-sm text-slate-700"><strong>Başlık:</strong> {baslik}</p>
+              <p className="mt-2 text-sm text-slate-700"><strong>Kategori:</strong> {kategori}</p>
+              <p className="mt-2 text-sm text-slate-700"><strong>Konum:</strong> {sehir} / {ilce}</p>
+              <p className="mt-2 text-sm text-slate-700"><strong>Teslimat:</strong> {kargoVar ? "Elden teslim veya kargo" : "Yalnızca elden teslim"}</p>
+              <p className="mt-2 text-sm text-slate-700"><strong>İlan türü:</strong> {acilMi ? `Acil (${acilSure} saat)` : "Normal"}</p>
+              <p className="mt-2 text-sm text-slate-700"><strong>Fotoğraf:</strong> {fotograflar.length} adet</p>
+              <p className="mt-3 whitespace-pre-wrap text-sm text-slate-600">{aciklama}</p>
+              {onizlemeler[kapakIndex] && <img src={onizlemeler[kapakIndex]} alt="Seçilen kapak fotoğrafı" className="mt-4 h-44 w-full rounded-xl bg-white object-contain" />}
+            </div>
+            <p className="rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm text-orange-900">İlanın gönderildikten sonra yönetici onayına düşer. Onaylanmadan yayında görünmez.</p>
           {/* ÜCRETSİZ PAYLAŞIM UYARISI */}
           <div className="rounded-xl bg-orange-50 p-4 text-sm text-orange-800">
             Bu platformda satış yapılmaz. Paylaşılan
             bütün eşyalar ücretsiz olmalıdır.
           </div>
 
+          <button type="button" disabled={kaydediliyor} onClick={() => setAdim(2)} className="w-full rounded-xl border border-purple-200 py-3 font-bold text-purple-700">← Fotoğraflara Dön</button>
           {/* KAYDET */}
           <button
             type="submit"
@@ -746,6 +901,7 @@ export default function IlanVer() {
               ? "🚨 Ücretsiz Acil İlan Oluştur"
               : "Ücretsiz İlan Oluştur"}
           </button>
+          </div>
         </form>
       </section>
     </main>

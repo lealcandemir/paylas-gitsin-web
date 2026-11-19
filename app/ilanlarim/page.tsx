@@ -64,6 +64,7 @@ export default function Ilanlarim() {
   const [silinenId, setSilinenId] = useState<string | null>(null);
   const [teslimEdilenId, setTeslimEdilenId] = useState<string | null>(null);
   const [hata, setHata] = useState("");
+  const [oturumDogrulandi, setOturumDogrulandi] = useState(false);
 
   useEffect(() => {
     let aktif = true;
@@ -72,11 +73,12 @@ export default function Ilanlarim() {
       try {
         const { data: { user }, error: kullaniciHatasi } = await supabase.auth.getUser();
         if (!aktif) return;
-        if (kullaniciHatasi) throw kullaniciHatasi;
         if (!user) {
-          window.location.assign("/giris");
+          window.location.replace("/giris?next=%2Filanlarim");
           return;
         }
+        if (kullaniciHatasi) throw kullaniciHatasi;
+        setOturumDogrulandi(true);
 
         const { data, error } = await supabase
           .from("ilanlar")
@@ -242,6 +244,18 @@ async function teslimEdildiYap(ilan: Ilan) {
     : ilanlar.filter((ilan) => ilan.durum === seciliDurum);
   const islemSuruyor = silinenId !== null || teslimEdilenId !== null;
 
+  if (!oturumDogrulandi) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#F8F7FC] px-4">
+        <div className="text-center text-violet-700">
+          <p className="font-semibold">Oturum kontrol ediliyor...</p>
+          {hata && <p className="mt-3 text-sm text-rose-700">{hata}</p>}
+          {hata && <a className="mt-3 inline-block underline" href="/giris?next=%2Filanlarim">Giriş yap</a>}
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-[#F8F7FC] px-4 pb-20 pt-8 text-slate-900 sm:px-6 sm:pt-12">
       <div className="mx-auto max-w-6xl">
@@ -299,7 +313,7 @@ async function teslimEdildiYap(ilan: Ilan) {
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-50 text-3xl" aria-hidden="true">📦</div>
             <h2 className="mt-5 text-xl font-bold text-slate-900">Henüz bir ilan oluşturmadın</h2>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">Kullanmadığın bir eşyayı paylaşarak ilk ilanını oluşturabilirsin.</p>
-            <a href="/ilanver" className="mt-6 inline-flex rounded-xl bg-orange-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-orange-600">
+            <a href="/ilan-ver" className="mt-6 inline-flex rounded-xl bg-orange-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-orange-600">
               İlk ilanımı oluştur
             </a>
           </div>

@@ -202,16 +202,14 @@ export default function BildirimlerPage() {
           error: authHatasi,
         } = await supabase.auth.getUser();
 
-        if (authHatasi) throw authHatasi;
-
         if (!user) {
           setKullaniciId(null);
           setBildirimler([]);
-          setHata(
-            "Bildirimlerini görmek için giriş yapmalısın."
-          );
+          window.location.replace("/giris?next=%2Fbildirimler");
           return;
         }
+
+        if (authHatasi) throw authHatasi;
 
         setKullaniciId(user.id);
 
@@ -428,6 +426,18 @@ export default function BildirimlerPage() {
           </span>
         </span>
       </button>
+    );
+  }
+
+  if (!kullaniciId) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#FAF7FF] px-4">
+        <div className="text-center text-violet-700">
+          <p className="font-semibold">Oturum kontrol ediliyor...</p>
+          {hata && <p className="mt-3 text-sm text-rose-700">{hata}</p>}
+          {hata && <Link className="mt-3 inline-block underline" href="/giris?next=%2Fbildirimler">Giriş yap</Link>}
+        </div>
+      </main>
     );
   }
 
