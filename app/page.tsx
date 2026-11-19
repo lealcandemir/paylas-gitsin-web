@@ -3,6 +3,7 @@
 import { supabase } from "@/lib/supabase";
 import HareketliVitrin from "./HareketliVitrin";
 import HaritaModal from "./HaritaModal";
+import { ReklamKarti, ReklamBanner } from "./ReklamAlanlari";
 import {
   UserRound,
   ChevronDown,
@@ -1270,6 +1271,8 @@ export default function Home() {
             </div>
           </section>
 
+          <ReklamBanner konum="ust" />
+
           {/* NORMAL İLANLAR */}
           <section
             id="ilanlar"
@@ -1367,13 +1370,14 @@ export default function Home() {
                 }`}
               >
                 {filtrelenmisIlanlar.map(
-                  (ilan) => {
+                  (ilan, index) => {
                     const acil = ilanAcilMi(
                       ilan,
                       simdi
                     );
 
                     return (
+                      <div key={ilan.id} className="contents">
                       <article
                         key={ilan.id}
                         className="group flex h-full flex-col overflow-hidden rounded-[1.6rem] border border-purple-100/80 bg-white shadow-[0_8px_28px_rgba(41,21,79,.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-purple-200 hover:shadow-[0_22px_55px_rgba(64,28,120,.13)]"
@@ -1460,12 +1464,18 @@ export default function Home() {
                           </div>
                         </div>
                       </article>
+                      {(index + 1) % 4 === 0 && (
+                        <ReklamKarti sira={Math.floor(index / 4)} />
+                      )}
+                      </div>
                     );
                   }
                 )}
               </div>
             )}
           </section>
+
+          <ReklamBanner konum="alt" />
 
           {/* NASIL ÇALIŞIR */}
           <section
