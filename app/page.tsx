@@ -1,5 +1,6 @@
 "use client";
 import UygulamayiIndir from "./UygulamayiIndir";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import HareketliVitrin from "./HareketliVitrin";
 import HaritaModal from "./HaritaModal";
@@ -678,7 +679,7 @@ export default function Home() {
                   </div>
                 </details>
 
-                <a
+                <Link
                   href="/mesajlar"
                   aria-label="Mesajlarım"
                   title="Mesajlarım"
@@ -692,7 +693,7 @@ export default function Home() {
                         : okunmamisMesajSayisi}
                     </span>
                   )}
-                </a>
+                </Link>
 
                 <a
                   href="/bildirimler"
@@ -753,7 +754,7 @@ export default function Home() {
                   <ClipboardList size={21} />
                 </a>
 
-                <a
+                <Link
                   href="/mesajlar"
                   aria-label="Mesajlarım"
                   className="relative rounded-xl p-2 text-purple-800 hover:bg-purple-50"
@@ -766,7 +767,7 @@ export default function Home() {
                         : okunmamisMesajSayisi}
                     </span>
                   )}
-                </a>
+                </Link>
 
                 <a
                   href="/bildirimler"

@@ -2,8 +2,6 @@
 
 "use client";
 
-
-
 import CevapYaz from "./CevapYaz";
 
 import Link from "next/link";
@@ -54,15 +52,11 @@ import {
 
 import { supabase } from "@/lib/supabase";
 
-
-
 // ==============================
 
 // TİPLER
 
 // ==============================
-
-
 
 type Mesaj = {
 
@@ -86,8 +80,6 @@ type Mesaj = {
 
 };
 
-
-
 type SohbetDurumu = {
 
   sohbet_id: string;
@@ -101,8 +93,6 @@ type SohbetDurumu = {
   benim_tarafim: number;
 
 };
-
-
 
 type Sohbet = {
 
@@ -124,8 +114,6 @@ type Sohbet = {
 
 };
 
-
-
 type SohbetProfili = {
 
   gorunen_ad: string;
@@ -133,8 +121,6 @@ type SohbetProfili = {
   profil_fotografi: string | null;
 
 };
-
-
 
 type SohbetIlani = {
 
@@ -145,8 +131,6 @@ type SohbetIlani = {
   durum: string;
 
 };
-
-
 
 type EngelDurumu = {
 
@@ -160,8 +144,6 @@ type EngelDurumu = {
 
 };
 
-
-
 type Sikayet = {
 
   tur: "kullanici" | "mesaj";
@@ -173,8 +155,6 @@ type Sikayet = {
   mesajMetni?: string;
 
 };
-
-
 
 const SIKAYET_SEBEPLERI = [
 
@@ -192,15 +172,11 @@ const SIKAYET_SEBEPLERI = [
 
 ];
 
-
-
 // ==============================
 
 // YARDIMCI FONKSİYONLAR
 
 // ==============================
-
-
 
 function saatYaz(tarih: string) {
 
@@ -213,8 +189,6 @@ function saatYaz(tarih: string) {
   });
 
 }
-
-
 
 function tarihYaz(tarih: string) {
 
@@ -230,29 +204,21 @@ function tarihYaz(tarih: string) {
 
 }
 
-
-
 function gunAnahtari(tarih: string) {
 
   return new Date(tarih).toLocaleDateString("tr-TR");
 
 }
 
-
-
 function kisaTarih(tarih: string) {
 
   const d = new Date(tarih);
-
-
 
   if (d.toDateString() === new Date().toDateString()) {
 
     return saatYaz(tarih);
 
   }
-
-
 
   return d.toLocaleDateString("tr-TR", {
 
@@ -263,8 +229,6 @@ function kisaTarih(tarih: string) {
   });
 
 }
-
-
 
 function durumYaz(durum?: string) {
 
@@ -298,15 +262,11 @@ function durumYaz(durum?: string) {
 
 }
 
-
-
 // ==============================
 
 // PROFİL FOTOĞRAFI
 
 // ==============================
-
-
 
 function ProfilResmi({
 
@@ -326,19 +286,17 @@ function ProfilResmi({
 
     boyut === "buyuk" ? "h-12 w-12" : "h-11 w-11";
 
-
-
   return (
 
-    <div
+    \<div
 
-      className={`${sinif} flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-purple-100 to-orange-100 text-purple-700`}
+      className={\`${sinif} flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-purple-100 to-orange-100 text-purple-700\`}
 
     >
 
       {url ? (
 
-        <img
+        \<img
 
           src={url}
 
@@ -350,25 +308,21 @@ function ProfilResmi({
 
       ) : (
 
-        <UserRound size={23} />
+        \<UserRound size={23} />
 
       )}
 
-    </div>
+    \</div>
 
   );
 
 }
-
-
 
 // ==============================
 
 // İLAN FOTOĞRAFI
 
 // ==============================
-
-
 
 function IlanResmi({
 
@@ -388,19 +342,17 @@ function IlanResmi({
 
     boyut === "buyuk" ? "h-14 w-14" : "h-12 w-12";
 
-
-
   return (
 
-    <div
+    \<div
 
-      className={`${sinif} flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-purple-100 bg-white`}
+      className={\`${sinif} flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-purple-100 bg-white\`}
 
     >
 
       {url ? (
 
-        <img
+        \<img
 
           src={url}
 
@@ -412,27 +364,23 @@ function IlanResmi({
 
       ) : (
 
-        <Package size={22} className="text-purple-300" />
+        \<Package size={22} className="text-purple-300" />
 
       )}
 
-    </div>
+    \</div>
 
   );
 
 }
 
-
-
 // Özel sohbet fotoğrafları yalnızca yetkili oturumla süreli URL üzerinden açılır.
 
 function OzelSohbetFotografi({ yol }: { yol: string }) {
 
-  const [url, setUrl] = useState<string | null>(null);
+  const [url, setUrl] = useState\<string | null>(null);
 
   const [hata, setHata] = useState(false);
-
-
 
   useEffect(() => {
 
@@ -442,7 +390,7 @@ function OzelSohbetFotografi({ yol }: { yol: string }) {
 
     setHata(false);
 
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[^/]+\.(jpg|jpeg|png|webp)$/i.test(yol)) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}**\\/**[^/]+**\\.**(jpg|jpeg|png|webp)$/i.test(yol)) {
 
       setHata(true);
 
@@ -470,31 +418,27 @@ function OzelSohbetFotografi({ yol }: { yol: string }) {
 
   }, [yol]);
 
+  if (hata) return \<span className="text-sm">Fotoğrafa erişilemiyor.\</span>;
 
-
-  if (hata) return <span className="text-sm">Fotoğrafa erişilemiyor.</span>;
-
-  if (!url) return <span className="text-sm">Fotoğraf yükleniyor…</span>;
+  if (!url) return \<span className="text-sm">Fotoğraf yükleniyor…\</span>;
 
   return (
 
-    <a href={url} target="_blank" rel="noopener noreferrer" className="block">
+    \<a href={url} target="\_blank" rel="noopener noreferrer" className="block">
 
-      {/* URL, Supabase tarafından kısa süreli ve yetkili oturumla oluşturulur. */}
+      {/\* URL, Supabase tarafından kısa süreli ve yetkili oturumla oluşturulur. \*/}
 
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {/\* eslint-disable-next-line @next/next/no-img-element \*/}
 
-      <img src={url} alt="Sohbet fotoğrafı" className="max-h-64 max-w-full rounded-lg object-contain" />
+      \<img src={url} alt="Sohbet fotoğrafı" className="max-h-64 max-w-full rounded-lg object-contain" />
 
-      <span className="mt-1 block text-xs underline">Fotoğrafı aç</span>
+      \<span className="mt-1 block text-xs underline">Fotoğrafı aç\</span>
 
-    </a>
+    \</a>
 
   );
 
 }
-
-
 
 // ==============================
 
@@ -502,29 +446,21 @@ function OzelSohbetFotografi({ yol }: { yol: string }) {
 
 // ==============================
 
-
-
 export default function MesajlarSayfasi() {
 
-  const [mesajlar, setMesajlar] = useState<Mesaj[]>([]);
+  const [mesajlar, setMesajlar] = useState\<Mesaj[]>([]);
 
-  const [sohbetDurumlari, setSohbetDurumlari] = useState<Record<string, SohbetDurumu>>({});
+  const [sohbetDurumlari, setSohbetDurumlari] = useState\<Record\<string, SohbetDurumu>>({});
 
   const [durumlarYukleniyor, setDurumlarYukleniyor] = useState(true);
 
-
-
   const [sohbetProfilleri, setSohbetProfilleri] =
 
-    useState<Record<string, SohbetProfili>>({});
-
-
+    useState\<Record\<string, SohbetProfili>>({});
 
   const [sohbetIlanlari, setSohbetIlanlari] =
 
-    useState<Record<number, SohbetIlani>>({});
-
-
+    useState\<Record\<number, SohbetIlani>>({});
 
   const [kullaniciId, setKullaniciId] = useState("");
 
@@ -534,95 +470,63 @@ export default function MesajlarSayfasi() {
 
   const [arama, setArama] = useState("");
 
-
-
   const [seciliSohbet, setSeciliSohbet] =
 
-    useState<string | null>(null);
-
-
+    useState\<string | null>(null);
 
   const [mobilSohbetAcik, setMobilSohbetAcik] =
 
     useState(false);
 
-
-
   // ENGELLEME
-
-
 
   const [engelDurumu, setEngelDurumu] =
 
-    useState<EngelDurumu | null>(null);
-
-
+    useState\<EngelDurumu | null>(null);
 
   const [engelIslemde, setEngelIslemde] =
 
     useState(false);
 
-
-
   // ŞİKÂYET
-
-
 
   const [sikayet, setSikayet] =
 
-    useState<Sikayet | null>(null);
-
-
+    useState\<Sikayet | null>(null);
 
   const [sikayetSebebi, setSikayetSebebi] =
 
     useState("");
 
-
-
   const [sikayetAciklama, setSikayetAciklama] =
 
     useState("");
-
-
 
   const [sikayetGonderiliyor, setSikayetGonderiliyor] =
 
     useState(false);
 
-
-
   const [sikayetHata, setSikayetHata] =
 
     useState("");
-
-
 
   const [basariMesaji, setBasariMesaji] =
 
     useState("");
 
+  const mesajAlaniRef = useRef\<HTMLDivElement>(null);
 
-
-  const mesajAlaniRef = useRef<HTMLDivElement>(null);
-
-
-
-  const okunanMesajlarRef = useRef<Set<number>>(
+  const okunanMesajlarRef = useRef\<Set\<number>>(
 
     new Set()
 
   );
-
-
 
   // ==============================
 
   // MESAJLARI GETİR
 
   // ==============================
-
-
 
   const mesajlariGetir = useCallback(async () => {
 
@@ -642,8 +546,6 @@ export default function MesajlarSayfasi() {
 
       });
 
-
-
     if (error) {
 
       console.error("Mesaj yükleme hatası:", error);
@@ -654,15 +556,11 @@ export default function MesajlarSayfasi() {
 
     }
 
-
-
     setMesajlar((data ?? []) as Mesaj[]);
 
     setHata("");
 
   }, []);
-
-
 
   // ==============================
 
@@ -670,13 +568,9 @@ export default function MesajlarSayfasi() {
 
   // ==============================
 
-
-
   useEffect(() => {
 
     let aktif = true;
-
-
 
     async function baslat() {
 
@@ -688,26 +582,19 @@ export default function MesajlarSayfasi() {
 
       } = await supabase.auth.getUser();
 
-
-
       if (!aktif) return;
 
-
-
       if (error || !user) {
-        window.location.replace("/giris?next=%2Fmesajlar");
+
+        window\.location.replace("/giris?next=%2Fmesajlar");
+
         return;
+
       }
-
-
 
       setKullaniciId(user.id);
 
-
-
       await mesajlariGetir();
-
-
 
       if (aktif) {
 
@@ -717,11 +604,7 @@ export default function MesajlarSayfasi() {
 
     }
 
-
-
     void baslat();
-
-
 
     return () => {
 
@@ -731,25 +614,19 @@ export default function MesajlarSayfasi() {
 
   }, [mesajlariGetir]);
 
-
-
   // ==============================
 
   // CANLI MESAJLAŞMA
 
   // ==============================
 
-
-
   useEffect(() => {
 
     if (!kullaniciId) return;
 
-
-
     const kanal = supabase
 
-      .channel(`mesajlar-sayfasi-${kullaniciId}`)
+      .channel(\`mesajlar-sayfasi-${kullaniciId}\`)
 
       .on(
 
@@ -757,7 +634,7 @@ export default function MesajlarSayfasi() {
 
         {
 
-          event: "*",
+          event: "\*",
 
           schema: "public",
 
@@ -775,8 +652,6 @@ export default function MesajlarSayfasi() {
 
       .subscribe();
 
-
-
     return () => {
 
       void supabase.removeChannel(kanal);
@@ -784,8 +659,6 @@ export default function MesajlarSayfasi() {
     };
 
   }, [kullaniciId, mesajlariGetir]);
-
-
 
   // Sohbet bilgilerini yalnızca yetkili katılımcıya döndüren RPC üzerinden oku.
 
@@ -800,8 +673,6 @@ export default function MesajlarSayfasi() {
   );
 
   const sohbetIdleriAnahtari = sohbetIdleri.join(",");
-
-
 
   useEffect(() => {
 
@@ -833,7 +704,7 @@ export default function MesajlarSayfasi() {
 
       if (iptal) return;
 
-      const yeni: Record<string, SohbetDurumu> = {};
+      const yeni: Record\<string, SohbetDurumu> = {};
 
       let hataVar = false;
 
@@ -877,21 +748,15 @@ export default function MesajlarSayfasi() {
 
   }, [kullaniciId, sohbetIdleriAnahtari]);
 
-
-
   // ==============================
 
   // KULLANICI ID LİSTESİ
 
   // ==============================
 
-
-
   const kullaniciIds = useMemo(() => {
 
     if (!kullaniciId) return [];
-
-
 
     return [
 
@@ -925,11 +790,7 @@ export default function MesajlarSayfasi() {
 
   }, [mesajlar, kullaniciId]);
 
-
-
   const kullaniciIdsAnahtari = kullaniciIds.join(",");
-
-
 
   // ==============================
 
@@ -937,19 +798,13 @@ export default function MesajlarSayfasi() {
 
   // ==============================
 
-
-
   useEffect(() => {
 
     if (!kullaniciId || !kullaniciIdsAnahtari) return;
 
-
-
     let iptal = false;
 
     const ids = kullaniciIdsAnahtari.split(",");
-
-
 
     async function profilleriGetir() {
 
@@ -967,11 +822,7 @@ export default function MesajlarSayfasi() {
 
       );
 
-
-
       if (iptal) return;
-
-
 
       const yeniProfiller: Record<
 
@@ -980,8 +831,6 @@ export default function MesajlarSayfasi() {
         SohbetProfili
 
       > = {};
-
-
 
       sonuclar.forEach((sonuc, index) => {
 
@@ -999,11 +848,7 @@ export default function MesajlarSayfasi() {
 
         }
 
-
-
         const profil = sonuc.data?.[0];
-
-
 
         if (profil) {
 
@@ -1021,17 +866,11 @@ export default function MesajlarSayfasi() {
 
       });
 
-
-
       setSohbetProfilleri(yeniProfiller);
 
     }
 
-
-
     void profilleriGetir();
-
-
 
     return () => {
 
@@ -1041,15 +880,11 @@ export default function MesajlarSayfasi() {
 
   }, [kullaniciId, kullaniciIdsAnahtari]);
 
-
-
   // ==============================
 
   // İLAN ID LİSTESİ
 
   // ==============================
-
-
 
   const ilanIds = useMemo(() => {
 
@@ -1061,11 +896,7 @@ export default function MesajlarSayfasi() {
 
   }, [mesajlar]);
 
-
-
   const ilanIdsAnahtari = ilanIds.join(",");
-
-
 
   // ==============================
 
@@ -1073,25 +904,17 @@ export default function MesajlarSayfasi() {
 
   // ==============================
 
-
-
   useEffect(() => {
 
     if (!kullaniciId || !ilanIdsAnahtari) return;
 
-
-
     let iptal = false;
-
-
 
     const ids = ilanIdsAnahtari
 
       .split(",")
 
       .map(Number);
-
-
 
     async function ilanlariGetir() {
 
@@ -1109,11 +932,7 @@ export default function MesajlarSayfasi() {
 
       );
 
-
-
       if (iptal) return;
-
-
 
       const yeniIlanlar: Record<
 
@@ -1122,8 +941,6 @@ export default function MesajlarSayfasi() {
         SohbetIlani
 
       > = {};
-
-
 
       sonuclar.forEach((sonuc, index) => {
 
@@ -1141,11 +958,7 @@ export default function MesajlarSayfasi() {
 
         }
 
-
-
         const ilan = sonuc.data?.[0];
-
-
 
         if (ilan) {
 
@@ -1163,17 +976,11 @@ export default function MesajlarSayfasi() {
 
       });
 
-
-
       setSohbetIlanlari(yeniIlanlar);
 
     }
 
-
-
     void ilanlariGetir();
-
-
 
     return () => {
 
@@ -1183,27 +990,21 @@ export default function MesajlarSayfasi() {
 
   }, [kullaniciId, ilanIdsAnahtari]);
 
-
-
   // ==============================
 
   // SOHBETLERİ GRUPLA
 
   // ==============================
 
-
-
   const sohbetListesi = useMemo(() => {
 
     if (!kullaniciId) return [];
-
-
 
     // RLS sohbet katılımcısına geçmiş mesajları da gösterebilir.
 
     // Silinmiş kişinin mesajlarında iki kullanıcı ID'si de NULL olabilir.
 
-    const gruplar = new Map<string, Mesaj[]>();
+    const gruplar = new Map\<string, Mesaj[]>();
 
     for (const mesaj of mesajlar) {
 
@@ -1216,8 +1017,6 @@ export default function MesajlarSayfasi() {
       gruplar.set(mesaj.sohbet_id, grup);
 
     }
-
-
 
     const liste: Sohbet[] = [];
 
@@ -1233,8 +1032,6 @@ export default function MesajlarSayfasi() {
 
       const silinmisKullanici = durum.silinmis_kullanici || !digerKisi;
 
-
-
       konusma.sort((a, b) =>
 
         new Date(a.olusturulma_tarihi).getTime() -
@@ -1246,8 +1043,6 @@ export default function MesajlarSayfasi() {
       const sonMesaj = konusma[konusma.length - 1];
 
       const ilanId = durum.ilan_id;
-
-
 
       liste.push({
 
@@ -1275,8 +1070,6 @@ export default function MesajlarSayfasi() {
 
     }
 
-
-
     return liste.sort((a, b) =>
 
       new Date(b.sonMesaj.olusturulma_tarihi).getTime() -
@@ -1286,8 +1079,6 @@ export default function MesajlarSayfasi() {
     );
 
   }, [mesajlar, kullaniciId, sohbetDurumlari]);
-
-
 
   function sohbetKisiAdi(sohbet: Sohbet) {
 
@@ -1299,25 +1090,19 @@ export default function MesajlarSayfasi() {
 
   }
 
-
-
   function sohbetIlanBasligi(sohbet: Sohbet) {
 
     if (sohbet.ilanId === null) return "Silinmiş ilan";
 
-    return sohbetIlanlari[sohbet.ilanId]?.baslik ?? `İlan #${sohbet.ilanId}`;
+    return sohbetIlanlari[sohbet.ilanId]?.baslik ?? \`İlan #${sohbet.ilanId}\`;
 
   }
-
-
 
   // ==============================
 
   // ARAMA
 
   // ==============================
-
-
 
   const filtreliSohbetler = useMemo(() => {
 
@@ -1327,11 +1112,7 @@ export default function MesajlarSayfasi() {
 
       .trim();
 
-
-
     if (!kelime) return sohbetListesi;
-
-
 
     return sohbetListesi.filter((sohbet) => {
 
@@ -1339,13 +1120,9 @@ export default function MesajlarSayfasi() {
 
         sohbet.ilanId === null ? "Silinmiş ilan" : sohbetIlanlari[sohbet.ilanId]?.baslik ?? "";
 
-
-
       const kullaniciAdi =
 
         sohbetKisiAdi(sohbet);
-
-
 
       return (
 
@@ -1389,15 +1166,11 @@ export default function MesajlarSayfasi() {
 
   ]);
 
-
-
   // ==============================
 
   // AKTİF SOHBET
 
   // ==============================
-
-
 
   const aktifSohbet = useMemo(
 
@@ -1413,8 +1186,6 @@ export default function MesajlarSayfasi() {
 
   );
 
-
-
   const toplamOkunmamis = sohbetListesi.reduce(
 
     (toplam, sohbet) =>
@@ -1425,23 +1196,17 @@ export default function MesajlarSayfasi() {
 
   );
 
-
-
   // ==============================
 
   // ENGEL DURUMUNU KONTROL ET
 
   // ==============================
 
-
-
   const engelKontrolEt = useCallback(
 
     async (digerKisi: string) => {
 
       if (!kullaniciId) return;
-
-
 
       setEngelDurumu({
 
@@ -1454,8 +1219,6 @@ export default function MesajlarSayfasi() {
         yukleniyor: true,
 
       });
-
-
 
       const [engelSonucu, kendiEngelim] =
 
@@ -1489,8 +1252,6 @@ export default function MesajlarSayfasi() {
 
         ]);
 
-
-
       if (engelSonucu.error || kendiEngelim.error) {
 
         console.error(
@@ -1500,8 +1261,6 @@ export default function MesajlarSayfasi() {
           engelSonucu.error ?? kendiEngelim.error
 
         );
-
-
 
         setEngelDurumu((onceki) =>
 
@@ -1521,13 +1280,9 @@ export default function MesajlarSayfasi() {
 
         );
 
-
-
         return;
 
       }
-
-
 
       setEngelDurumu((onceki) =>
 
@@ -1555,29 +1310,19 @@ export default function MesajlarSayfasi() {
 
   );
 
-
-
   // ==============================
 
   // SOHBET DEĞİŞİNCE ENGEL KONTROLÜ
 
   // ==============================
 
-
-
   const aktifDigerKisi = aktifSohbet?.digerKisi;
-
-
 
   useEffect(() => {
 
     if (!aktifDigerKisi || !kullaniciId) return;
 
-
-
     void engelKontrolEt(aktifDigerKisi);
-
-
 
     function pencereyeDonuldu() {
 
@@ -1589,8 +1334,6 @@ export default function MesajlarSayfasi() {
 
     }
 
-
-
     document.addEventListener(
 
       "visibilitychange",
@@ -1598,8 +1341,6 @@ export default function MesajlarSayfasi() {
       pencereyeDonuldu
 
     );
-
-
 
     return () => {
 
@@ -1623,15 +1364,11 @@ export default function MesajlarSayfasi() {
 
   ]);
 
-
-
   // ==============================
 
   // ENGELLE / ENGELİ KALDIR
 
   // ==============================
-
-
 
   async function engellemeDegistir() {
 
@@ -1655,17 +1392,13 @@ export default function MesajlarSayfasi() {
 
     }
 
-
-
     const digerKisi = aktifSohbet.digerKisi;
 
     const benEngelledim = engelDurumu.benEngelledim;
 
-
-
     if (!benEngelledim) {
 
-      const onay = window.confirm(
+      const onay = window\.confirm(
 
         "Bu kullanıcıyı engellemek istiyor musun?\n\n" +
 
@@ -1673,17 +1406,11 @@ export default function MesajlarSayfasi() {
 
       );
 
-
-
       if (!onay) return;
 
     }
 
-
-
     setEngelIslemde(true);
-
-
 
     try {
 
@@ -1699,11 +1426,7 @@ export default function MesajlarSayfasi() {
 
           .eq("engellenen_id", digerKisi);
 
-
-
         if (error) throw error;
-
-
 
         alert("Engelin kaldırıldı.");
 
@@ -1721,11 +1444,7 @@ export default function MesajlarSayfasi() {
 
           });
 
-
-
         if (error) throw error;
-
-
 
         alert("Kullanıcı başarıyla engellendi.");
 
@@ -1747,15 +1466,11 @@ export default function MesajlarSayfasi() {
 
   }
 
-
-
   // ==============================
 
   // ŞİKÂYET PENCERESİNİ AÇ
 
   // ==============================
-
-
 
   function sikayetAc(
 
@@ -1775,8 +1490,6 @@ export default function MesajlarSayfasi() {
 
     }
 
-
-
     setSikayet({
 
       tur,
@@ -1789,8 +1502,6 @@ export default function MesajlarSayfasi() {
 
     });
 
-
-
     setSikayetSebebi("");
 
     setSikayetAciklama("");
@@ -1801,21 +1512,15 @@ export default function MesajlarSayfasi() {
 
   }
 
-
-
   // ==============================
 
   // ŞİKÂYET PENCERESİNİ KAPAT
 
   // ==============================
 
-
-
   function sikayetKapat() {
 
     if (sikayetGonderiliyor) return;
-
-
 
     setSikayet(null);
 
@@ -1827,15 +1532,11 @@ export default function MesajlarSayfasi() {
 
   }
 
-
-
   // ==============================
 
   // ŞİKÂYET GÖNDER
 
   // ==============================
-
-
 
   async function sikayetGonder() {
 
@@ -1855,8 +1556,6 @@ export default function MesajlarSayfasi() {
 
     }
 
-
-
     if (
 
       sikayet.tur === "mesaj" &&
@@ -1875,13 +1574,9 @@ export default function MesajlarSayfasi() {
 
     }
 
-
-
     setSikayetGonderiliyor(true);
 
     setSikayetHata("");
-
-
 
     try {
 
@@ -1892,8 +1587,6 @@ export default function MesajlarSayfasi() {
         error: oturumHatasi,
 
       } = await supabase.auth.getUser();
-
-
 
       if (
 
@@ -1912,8 +1605,6 @@ export default function MesajlarSayfasi() {
         );
 
       }
-
-
 
       const { error } = await supabase
 
@@ -1945,19 +1636,13 @@ export default function MesajlarSayfasi() {
 
         });
 
-
-
       if (error) throw error;
-
-
 
       setSikayet(null);
 
       setSikayetSebebi("");
 
       setSikayetAciklama("");
-
-
 
       setBasariMesaji(
 
@@ -1968,8 +1653,6 @@ export default function MesajlarSayfasi() {
     } catch (error) {
 
       console.error("Şikâyet gönderme hatası:", error);
-
-
 
       setSikayetHata(
 
@@ -1989,15 +1672,11 @@ export default function MesajlarSayfasi() {
 
   }
 
-
-
   // ==============================
 
   // MESAJLARI OKUNDU YAP
 
   // ==============================
-
-
 
   const okunduYap = useCallback(
 
@@ -2019,19 +1698,13 @@ export default function MesajlarSayfasi() {
 
         .map((m) => m.id);
 
-
-
       if (ids.length === 0) return;
-
-
 
       ids.forEach((id) =>
 
         okunanMesajlarRef.current.add(id)
 
       );
-
-
 
       const sonuclar = await Promise.all(
 
@@ -2047,23 +1720,17 @@ export default function MesajlarSayfasi() {
 
       );
 
-
-
       const basarisizIds = ids.filter(
 
-        (_, index) => sonuclar[index].error
+        (\_, index) => sonuclar[index].error
 
       );
-
-
 
       basarisizIds.forEach((id) =>
 
         okunanMesajlarRef.current.delete(id)
 
       );
-
-
 
       if (basarisizIds.length > 0) {
 
@@ -2081,19 +1748,15 @@ export default function MesajlarSayfasi() {
 
       }
 
-
-
       const basariliIds = new Set(
 
         ids.filter(
 
-          (_, index) => !sonuclar[index].error
+          (\_, index) => !sonuclar[index].error
 
         )
 
       );
-
-
 
       if (basariliIds.size > 0) {
 
@@ -2119,15 +1782,11 @@ export default function MesajlarSayfasi() {
 
   );
 
-
-
   // ==============================
 
   // SOHBET AÇ
 
   // ==============================
-
-
 
   function sohbetAc(sohbet: Sohbet) {
 
@@ -2136,8 +1795,6 @@ export default function MesajlarSayfasi() {
     setMobilSohbetAcik(true);
 
     setBasariMesaji("");
-
-
 
     setEngelDurumu(sohbet.digerKisi ? {
 
@@ -2151,13 +1808,9 @@ export default function MesajlarSayfasi() {
 
     } : null);
 
-
-
     void okunduYap(sohbet);
 
   }
-
-
 
   // ==============================
 
@@ -2165,31 +1818,21 @@ export default function MesajlarSayfasi() {
 
   // ==============================
 
-
-
   const aktifSohbetId = aktifSohbet?.anahtar;
 
   const aktifMesajSayisi =
 
     aktifSohbet?.mesajlar.length;
 
-
-
   const aktifOkunmamis =
 
     aktifSohbet?.okunmamis ?? 0;
-
-
 
   useEffect(() => {
 
     if (!aktifSohbetId) return;
 
-
-
     const alan = mesajAlaniRef.current;
-
-
 
     if (alan) {
 
@@ -2199,15 +1842,11 @@ export default function MesajlarSayfasi() {
 
   }, [aktifSohbetId, aktifMesajSayisi]);
 
-
-
   // ==============================
 
   // AÇIK SOHBETİ OKUNDU YAP
 
   // ==============================
-
-
 
   useEffect(() => {
 
@@ -2216,8 +1855,6 @@ export default function MesajlarSayfasi() {
       return;
 
     }
-
-
 
     void okunduYap(aktifSohbet);
 
@@ -2231,15 +1868,11 @@ export default function MesajlarSayfasi() {
 
   ]);
 
-
-
   // ==============================
 
   // AKTİF ENGEL DURUMU
 
   // ==============================
-
-
 
   const gecerliEngelDurumu =
 
@@ -2251,27 +1884,19 @@ export default function MesajlarSayfasi() {
 
       : null;
 
-
-
   const engelYukleniyor =
 
     (!!aktifSohbet?.digerKisi) &&
 
     (!gecerliEngelDurumu || gecerliEngelDurumu.yukleniyor);
 
-
-
   const engelVar =
 
     gecerliEngelDurumu?.engelVar ?? true;
 
-
-
   const benEngelledim =
 
     gecerliEngelDurumu?.benEngelledim ?? false;
-
-
 
   // ==============================
 
@@ -2279,17 +1904,15 @@ export default function MesajlarSayfasi() {
 
   // ==============================
 
-
-
-  if (yukleniyor) {
+  if (yukleniyor || durumlarYukleniyor) {
 
     return (
 
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#FAF7FF]">
+      \<main className="flex min-h-[70vh] items-center justify-center bg-[#FAF7FF]">
 
-        <div className="text-center">
+        \<div className="text-center">
 
-          <MessageCircle
+          \<MessageCircle
 
             size={42}
 
@@ -2297,21 +1920,19 @@ export default function MesajlarSayfasi() {
 
           />
 
-          <p className="font-semibold text-slate-600">
+          \<p className="font-semibold text-slate-600">
 
             Mesajların yükleniyor...
 
-          </p>
+          \</p>
 
-        </div>
+        \</div>
 
-      </main>
+      \</main>
 
     );
 
   }
-
-
 
   // ==============================
 
@@ -2319,23 +1940,17 @@ export default function MesajlarSayfasi() {
 
   // ==============================
 
-
-
   return (
 
-    <main className="min-h-screen bg-[#FAF7FF] px-3 py-5 text-slate-900 sm:px-6 sm:py-8">
+    \<main className="min-h-screen bg-[#FAF7FF] px-3 py-5 text-slate-900 sm:px-6 sm:py-8">
 
-      <div className="mx-auto max-w-7xl">
+      \<div className="mx-auto max-w-7xl">
 
+        {/\* BAŞLIK \*/}
 
+        \<div className="mb-6">
 
-        {/* BAŞLIK */}
-
-
-
-        <div className="mb-6">
-
-          <Link
+          \<Link
 
             href="/"
 
@@ -2345,77 +1960,63 @@ export default function MesajlarSayfasi() {
 
             ← Ana Sayfa
 
-          </Link>
+          \</Link>
 
+          \<div className="mt-5 flex items-center gap-3">
 
+            \<div className="rounded-2xl bg-purple-100 p-3 text-purple-700">
 
-          <div className="mt-5 flex items-center gap-3">
+              \<MessageCircle size={27} />
 
-            <div className="rounded-2xl bg-purple-100 p-3 text-purple-700">
+            \</div>
 
-              <MessageCircle size={27} />
+            \<div>
 
-            </div>
-
-
-
-            <div>
-
-              <h1 className="text-2xl font-extrabold text-purple-950 sm:text-3xl">
+              \<h1 className="text-2xl font-extrabold text-purple-950 sm:text-3xl">
 
                 Mesajlarım
 
-              </h1>
+              \</h1>
 
-              <p className="text-sm text-slate-500">
+              \<p className="text-sm text-slate-500">
 
                 Paylaş, konuş, yardımlaş.
 
-              </p>
+              \</p>
 
-            </div>
-
-
+            \</div>
 
             {toplamOkunmamis > 0 && (
 
-              <span className="ml-auto rounded-full bg-orange-500 px-3 py-1 text-xs font-bold text-white">
+              \<span className="ml-auto rounded-full bg-orange-500 px-3 py-1 text-xs font-bold text-white">
 
                 {toplamOkunmamis} yeni
 
-              </span>
+              \</span>
 
             )}
 
-          </div>
+          \</div>
 
-        </div>
+        \</div>
 
-
-
-        {/* HATALAR */}
-
-
+        {/\* HATALAR \*/}
 
         {hata && (
 
-          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          \<div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
 
             {hata}
 
-          </div>
+          \</div>
 
         )}
 
-
-
-        {/* ŞİKÂYET BAŞARI BİLGİSİ */}
-
-
+        {/\* ŞİKÂYET BAŞARI BİLGİSİ \*/}
 
         {basariMesaji && (
 
-          <div
+          \<div
 
             role="status"
 
@@ -2423,9 +2024,9 @@ export default function MesajlarSayfasi() {
 
           >
 
-            <span>{basariMesaji}</span>
+            \<span>{basariMesaji}\</span>
 
-            <button
+            \<button
 
               type="button"
 
@@ -2435,29 +2036,25 @@ export default function MesajlarSayfasi() {
 
             >
 
-              <X size={18} />
+              \<X size={18} />
 
-            </button>
+            \</button>
 
-          </div>
+          \</div>
 
         )}
 
-
-
-        {/* BOŞ MESAJLAR */}
-
-
+        {/\* BOŞ MESAJLAR \*/}
 
         {durumlarYukleniyor ? (
 
-          <div className="rounded-2xl bg-white p-8 text-center text-slate-500">Sohbet bilgileri yükleniyor...</div>
+          \<div className="rounded-2xl bg-white p-8 text-center text-slate-500">Sohbet bilgileri yükleniyor...\</div>
 
         ) : sohbetListesi.length === 0 ? (
 
-          <div className="rounded-3xl border border-purple-100 bg-white px-6 py-20 text-center shadow-sm">
+          \<div className="rounded-3xl border border-purple-100 bg-white px-6 py-20 text-center shadow-sm">
 
-            <Inbox
+            \<Inbox
 
               size={52}
 
@@ -2465,27 +2062,21 @@ export default function MesajlarSayfasi() {
 
             />
 
-
-
-            <h2 className="text-xl font-bold">
+            \<h2 className="text-xl font-bold">
 
               Henüz mesajın bulunmuyor
 
-            </h2>
+            \</h2>
 
-
-
-            <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+            \<p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
 
               İlgilendiğin bir ilana mesaj gönderdiğinde
 
               konuşmaların burada görünecek.
 
-            </p>
+            \</p>
 
-
-
-            <Link
+            \<Link
 
               href="/"
 
@@ -2495,13 +2086,11 @@ export default function MesajlarSayfasi() {
 
               İlanları Keşfet
 
-            </Link>
+            \</Link>
 
-          </div>
+          \</div>
 
         ) : (
-
-
 
           // ==============================
 
@@ -2509,19 +2098,13 @@ export default function MesajlarSayfasi() {
 
           // ==============================
 
+          \<div className="grid h-[min(78vh,780px)] min-h-[520px] overflow-hidden rounded-3xl border border-purple-100 bg-white shadow-lg md:grid-cols-[360px_minmax(0,1fr)]">
 
+            {/\* SOL PANEL \*/}
 
-          <div className="grid h-[min(78vh,780px)] min-h-[520px] overflow-hidden rounded-3xl border border-purple-100 bg-white shadow-lg md:grid-cols-[360px_minmax(0,1fr)]">
+            \<aside
 
-
-
-            {/* SOL PANEL */}
-
-
-
-            <aside
-
-              className={`min-h-0 flex-col border-r border-slate-100 bg-white ${
+              className={\`min-h-0 flex-col border-r border-slate-100 bg-white ${
 
                 mobilSohbetAcik
 
@@ -2529,41 +2112,33 @@ export default function MesajlarSayfasi() {
 
                   : "flex"
 
-              }`}
+              }\`}
 
             >
 
+              {/\* ARAMA \*/}
 
+              \<div className="border-b border-slate-100 p-5">
 
-              {/* ARAMA */}
+                \<div className="flex items-center justify-between">
 
-
-
-              <div className="border-b border-slate-100 p-5">
-
-                <div className="flex items-center justify-between">
-
-                  <h2 className="text-lg font-extrabold text-purple-950">
+                  \<h2 className="text-lg font-extrabold text-purple-950">
 
                     Konuşmalar
 
-                  </h2>
+                  \</h2>
 
-
-
-                  <span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-700">
+                  \<span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-700">
 
                     {sohbetListesi.length}
 
-                  </span>
+                  \</span>
 
-                </div>
+                \</div>
 
+                \<div className="mt-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3">
 
-
-                <div className="mt-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3">
-
-                  <Search
+                  \<Search
 
                     size={18}
 
@@ -2571,9 +2146,7 @@ export default function MesajlarSayfasi() {
 
                   />
 
-
-
-                  <input
+                  \<input
 
                     value={arama}
 
@@ -2589,25 +2162,21 @@ export default function MesajlarSayfasi() {
 
                   />
 
-                </div>
+                \</div>
 
-              </div>
+              \</div>
 
+              {/\* SOHBET LİSTESİ \*/}
 
-
-              {/* SOHBET LİSTESİ */}
-
-
-
-              <div className="min-h-0 flex-1 overflow-y-auto">
+              \<div className="min-h-0 flex-1 overflow-y-auto">
 
                 {filtreliSohbetler.length === 0 ? (
 
-                  <p className="p-6 text-center text-sm text-slate-500">
+                  \<p className="p-6 text-center text-sm text-slate-500">
 
                     Aramana uygun konuşma bulunamadı.
 
-                  </p>
+                  \</p>
 
                 ) : (
 
@@ -2617,15 +2186,11 @@ export default function MesajlarSayfasi() {
 
                       seciliSohbet === sohbet.anahtar;
 
-
-
                     const sonMesajBenim =
 
                       sohbet.sonMesaj.gonderen_taraf ===
 
                       sohbet.benimTarafim;
-
-
 
                     const profil = sohbet.digerKisi
 
@@ -2633,19 +2198,15 @@ export default function MesajlarSayfasi() {
 
                       : null;
 
-
-
                     const ilan = sohbet.ilanId !== null
 
                       ? sohbetIlanlari[sohbet.ilanId]
 
                       : null;
 
-
-
                     return (
 
-                      <button
+                      \<button
 
                         key={sohbet.anahtar}
 
@@ -2657,7 +2218,7 @@ export default function MesajlarSayfasi() {
 
                         }
 
-                        className={`w-full border-b border-slate-100 p-4 text-left transition hover:bg-purple-50 ${
+                        className={\`w-full border-b border-slate-100 p-4 text-left transition hover:bg-purple-50 ${
 
                           secili
 
@@ -2665,35 +2226,29 @@ export default function MesajlarSayfasi() {
 
                             : ""
 
-                        }`}
+                        }\`}
 
                       >
 
-                        <div className="flex items-start gap-3">
+                        \<div className="flex items-start gap-3">
 
-                          <ProfilResmi
+                          \<ProfilResmi
 
                             url={profil?.profil_fotografi}
 
                           />
 
+                          \<div className="min-w-0 flex-1">
 
+                            \<div className="flex items-center justify-between gap-2">
 
-                          <div className="min-w-0 flex-1">
-
-
-
-                            <div className="flex items-center justify-between gap-2">
-
-                              <p className="truncate text-sm font-bold text-slate-900">
+                              \<p className="truncate text-sm font-bold text-slate-900">
 
                                 {sohbetKisiAdi(sohbet)}
 
-                              </p>
+                              \</p>
 
-
-
-                              <span className="shrink-0 text-[11px] text-slate-400">
+                              \<span className="shrink-0 text-[11px] text-slate-400">
 
                                 {kisaTarih(
 
@@ -2703,49 +2258,41 @@ export default function MesajlarSayfasi() {
 
                                 )}
 
-                              </span>
+                              \</span>
 
-                            </div>
+                            \</div>
 
+                            \<div className="mt-2 flex items-center gap-2">
 
-
-                            <div className="mt-2 flex items-center gap-2">
-
-                              <IlanResmi
+                              \<IlanResmi
 
                                 url={ilan?.fotograf_url}
 
                               />
 
+                              \<div className="min-w-0 flex-1">
 
-
-                              <div className="min-w-0 flex-1">
-
-                                <p className="truncate text-xs font-semibold text-purple-800">
+                                \<p className="truncate text-xs font-semibold text-purple-800">
 
                                   {sohbetIlanBasligi(sohbet)}
 
-                                </p>
+                                \</p>
 
-
-
-                                <p className="mt-1 text-[11px] text-slate-400">
+                                \<p className="mt-1 text-[11px] text-slate-400">
 
                                   {durumYaz(ilan?.durum)}
 
-                                </p>
+                                \</p>
 
-                              </div>
+                              \</div>
 
-                            </div>
+                            \</div>
 
+                            \<div className="mt-3 flex items-center justify-between gap-2">
 
+                              \<p
 
-                            <div className="mt-3 flex items-center justify-between gap-2">
-
-                              <p
-
-                                className={`min-w-0 flex-1 truncate text-xs ${
+                                className={\`min-w-0 flex-1 truncate text-xs ${
 
                                   sohbet.okunmamis > 0
 
@@ -2753,7 +2300,7 @@ export default function MesajlarSayfasi() {
 
                                     : "text-slate-500"
 
-                                }`}
+                                }\`}
 
                               >
 
@@ -2777,27 +2324,25 @@ export default function MesajlarSayfasi() {
 
                                       : sohbet.sonMesaj.mesaj}
 
-                              </p>
-
-
+                              \</p>
 
                               {sohbet.okunmamis > 0 && (
 
-                                <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-orange-500 px-1.5 text-xs font-bold text-white">
+                                \<span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-orange-500 px-1.5 text-xs font-bold text-white">
 
                                   {sohbet.okunmamis}
 
-                                </span>
+                                \</span>
 
                               )}
 
-                            </div>
+                            \</div>
 
-                          </div>
+                          \</div>
 
-                        </div>
+                        \</div>
 
-                      </button>
+                      \</button>
 
                     );
 
@@ -2805,19 +2350,15 @@ export default function MesajlarSayfasi() {
 
                 )}
 
-              </div>
+              \</div>
 
-            </aside>
+            \</aside>
 
+            {/\* SAĞ PANEL \*/}
 
+            \<section
 
-            {/* SAĞ PANEL */}
-
-
-
-            <section
-
-              className={`min-h-0 flex-col bg-[#F8F5FF] ${
+              className={\`min-h-0 flex-col bg-[#F8F5FF] ${
 
                 mobilSohbetAcik
 
@@ -2825,61 +2366,47 @@ export default function MesajlarSayfasi() {
 
                   : "hidden md:flex"
 
-              }`}
+              }\`}
 
             >
 
-
-
               {!aktifSohbet ? (
 
-                <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+                \<div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
 
-                  <div className="rounded-full bg-purple-100 p-6 text-purple-600">
+                  \<div className="rounded-full bg-purple-100 p-6 text-purple-600">
 
-                    <MessageCircle size={46} />
+                    \<MessageCircle size={46} />
 
-                  </div>
+                  \</div>
 
-
-
-                  <h2 className="mt-5 text-xl font-extrabold text-purple-950">
+                  \<h2 className="mt-5 text-xl font-extrabold text-purple-950">
 
                     Mesajlarına hoş geldin
 
-                  </h2>
+                  \</h2>
 
-
-
-                  <p className="mt-2 max-w-sm text-sm text-slate-500">
+                  \<p className="mt-2 max-w-sm text-sm text-slate-500">
 
                     Bir konuşma seçerek mesajlarını
 
                     görüntüleyebilir ve cevap yazabilirsin.
 
-                  </p>
+                  \</p>
 
-                </div>
+                \</div>
 
               ) : (
 
                 <>
 
+                  {/\* SOHBET BAŞLIĞI \*/}
 
+                  \<header className="border-b border-slate-100 bg-white p-3 sm:p-4">
 
-                  {/* SOHBET BAŞLIĞI */}
+                    \<div className="flex items-center gap-3">
 
-
-
-                  <header className="border-b border-slate-100 bg-white p-3 sm:p-4">
-
-
-
-                    <div className="flex items-center gap-3">
-
-
-
-                      <button
+                      \<button
 
                         type="button"
 
@@ -2895,13 +2422,11 @@ export default function MesajlarSayfasi() {
 
                       >
 
-                        <ArrowLeft size={21} />
+                        \<ArrowLeft size={21} />
 
-                      </button>
+                      \</button>
 
-
-
-                      <ProfilResmi
+                      \<ProfilResmi
 
                         boyut="buyuk"
 
@@ -2917,33 +2442,25 @@ export default function MesajlarSayfasi() {
 
                       />
 
+                      \<div className="min-w-0 flex-1">
 
-
-                      <div className="min-w-0 flex-1">
-
-                        <h2 className="truncate text-sm font-bold text-slate-900 sm:text-base">
+                        \<h2 className="truncate text-sm font-bold text-slate-900 sm:text-base">
 
                           {sohbetKisiAdi(aktifSohbet)}
 
-                        </h2>
+                        \</h2>
 
-
-
-                        <p className="mt-1 truncate text-xs text-purple-700">
+                        \<p className="mt-1 truncate text-xs text-purple-700">
 
                           {sohbetIlanBasligi(aktifSohbet)}
 
-                        </p>
+                        \</p>
 
-                      </div>
+                      \</div>
 
+                      {/\* ENGELLE \*/}
 
-
-                      {/* ENGELLE */}
-
-
-
-                      <button
+                      \<button
 
                         type="button"
 
@@ -2965,7 +2482,7 @@ export default function MesajlarSayfasi() {
 
                         }
 
-                        className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold transition disabled:opacity-50 ${
+                        className={\`inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold transition disabled:opacity-50 ${
 
                           benEngelledim
 
@@ -2973,7 +2490,7 @@ export default function MesajlarSayfasi() {
 
                             : "bg-red-50 text-red-600 hover:bg-red-100"
 
-                        }`}
+                        }\`}
 
                         title={
 
@@ -2991,73 +2508,65 @@ export default function MesajlarSayfasi() {
 
                           <>
 
-                            <ShieldCheck size={16} />
+                            \<ShieldCheck size={16} />
 
-                            <span className="hidden sm:inline">
+                            \<span className="hidden sm:inline">
 
                               Engeli Kaldır
 
-                            </span>
+                            \</span>
 
-                          </>
+                          \</>
 
                         ) : (
 
                           <>
 
-                            <Ban size={16} />
+                            \<Ban size={16} />
 
-                            <span className="hidden sm:inline">
+                            \<span className="hidden sm:inline">
 
                               Engelle
 
-                            </span>
+                            \</span>
 
-                          </>
+                          \</>
 
                         )}
 
-                      </button>
+                      \</button>
 
-
-
-                      {/* İLANI GÖR */}
-
-
+                      {/\* İLANI GÖR \*/}
 
                       {aktifSohbet.ilanId !== null && sohbetIlanlari[aktifSohbet.ilanId] && (
 
-                      <Link
+                      \<Link
 
-                        href={`/ilan/${aktifSohbet.ilanId}`}
+                        href={\`/ilan/${aktifSohbet.ilanId}\`}
 
                         className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-purple-50 px-3 py-2 text-xs font-bold text-purple-700 hover:bg-purple-100"
 
                       >
 
-                        <Package size={16} />
+                        \<Package size={16} />
 
-                        <span className="hidden sm:inline">
+                        \<span className="hidden sm:inline">
 
                           İlanı Gör
 
-                        </span>
+                        \</span>
 
-                      </Link>
+                      \</Link>
 
                       )}
 
-                    </div>
+                    \</div>
 
+                    {/\* İLAN ÖZETİ \*/}
 
+                    \<div className="mt-3 flex items-center gap-3 rounded-xl border border-purple-100 bg-[#FAF7FF] p-2">
 
-                    {/* İLAN ÖZETİ */}
-
-
-
-                    <div className="mt-3 flex items-center gap-3 rounded-xl border border-purple-100 bg-[#FAF7FF] p-2">
-
-                      <IlanResmi
+                      \<IlanResmi
 
                         boyut="buyuk"
 
@@ -3073,19 +2582,15 @@ export default function MesajlarSayfasi() {
 
                       />
 
+                      \<div className="min-w-0 flex-1">
 
-
-                      <div className="min-w-0 flex-1">
-
-                        <p className="truncate text-sm font-semibold text-slate-800">
+                        \<p className="truncate text-sm font-semibold text-slate-800">
 
                           {sohbetIlanBasligi(aktifSohbet)}
 
-                        </p>
+                        \</p>
 
-
-
-                        <p className="mt-1 text-xs text-slate-500">
+                        \<p className="mt-1 text-xs text-slate-500">
 
                           {durumYaz(
 
@@ -3097,23 +2602,19 @@ export default function MesajlarSayfasi() {
 
                           )}
 
-                        </p>
+                        \</p>
 
-                      </div>
+                      \</div>
 
-                    </div>
+                    \</div>
 
-
-
-                    {/* KULLANICI ŞİKÂYETİ */}
-
-
+                    {/\* KULLANICI ŞİKÂYETİ \*/}
 
                     {!aktifSohbet.silinmisKullanici && aktifSohbet.digerKisi && (
 
-                    <div className="mt-2 flex justify-end">
+                    \<div className="mt-2 flex justify-end">
 
-                      <button
+                      \<button
 
                         type="button"
 
@@ -3131,25 +2632,21 @@ export default function MesajlarSayfasi() {
 
                       >
 
-                        <Flag size={14} />
+                        \<Flag size={14} />
 
                         Kullanıcıyı Şikâyet Et
 
-                      </button>
+                      \</button>
 
-                    </div>
+                    \</div>
 
                     )}
 
-                  </header>
+                  \</header>
 
+                  {/\* MESAJLAR \*/}
 
-
-                  {/* MESAJLAR */}
-
-
-
-                  <div
+                  \<div
 
                     ref={mesajAlaniRef}
 
@@ -3157,7 +2654,7 @@ export default function MesajlarSayfasi() {
 
                   >
 
-                    <div className="flex flex-col gap-3">
+                    \<div className="flex flex-col gap-3">
 
                       {aktifSohbet.mesajlar.map(
 
@@ -3169,8 +2666,6 @@ export default function MesajlarSayfasi() {
 
                             aktifSohbet.benimTarafim;
 
-
-
                           const onceki =
 
                             aktifSohbet.mesajlar[
@@ -3178,8 +2673,6 @@ export default function MesajlarSayfasi() {
                               index - 1
 
                             ];
-
-
 
                           const yeniGun =
 
@@ -3197,23 +2690,17 @@ export default function MesajlarSayfasi() {
 
                               );
 
-
-
                           return (
 
-                            <div key={mesaj.id}>
+                            \<div key={mesaj.id}>
 
-
-
-                              {/* TARİH AYRIMI */}
-
-
+                              {/\* TARİH AYRIMI \*/}
 
                               {yeniGun && (
 
-                                <div className="my-5 flex justify-center">
+                                \<div className="my-5 flex justify-center">
 
-                                  <span className="rounded-full bg-white px-4 py-1.5 text-xs font-medium text-slate-500 shadow-sm">
+                                  \<span className="rounded-full bg-white px-4 py-1.5 text-xs font-medium text-slate-500 shadow-sm">
 
                                     {tarihYaz(
 
@@ -3221,21 +2708,17 @@ export default function MesajlarSayfasi() {
 
                                     )}
 
-                                  </span>
+                                  \</span>
 
-                                </div>
+                                \</div>
 
                               )}
 
+                              {/\* MESAJ BALONCUĞU \*/}
 
+                              \<div
 
-                              {/* MESAJ BALONCUĞU */}
-
-
-
-                              <div
-
-                                className={`flex ${
+                                className={\`flex ${
 
                                   benimMesajim
 
@@ -3243,13 +2726,13 @@ export default function MesajlarSayfasi() {
 
                                     : "justify-start"
 
-                                }`}
+                                }\`}
 
                               >
 
-                                <div
+                                \<div
 
-                                  className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm sm:max-w-[75%] ${
+                                  className={\`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm sm:max-w-[75%] ${
 
                                     benimMesajim
 
@@ -3257,41 +2740,41 @@ export default function MesajlarSayfasi() {
 
                                       : "rounded-bl-md border border-slate-100 bg-white text-slate-800"
 
-                                  }`}
+                                  }\`}
 
                                 >
 
                                   {mesaj.mesaj === "[PG_GORSEL_SILINDI]" ? (
 
-                                    <p className="whitespace-pre-wrap break-words text-sm leading-6">
+                                    \<p className="whitespace-pre-wrap break-words text-sm leading-6">
 
                                       Bu görsel artık kullanılamıyor
 
-                                    </p>
+                                    \</p>
 
                                   ) : mesaj.mesaj.startsWith("[PG_FOTO]") ? (
 
-                                    mesaj.mesaj.slice(9).startsWith("https://") ? (
+                                    mesaj.mesaj.slice(9).startsWith("https\://") ? (
 
-                                      <a href={mesaj.mesaj.slice(9)} target="_blank" rel="noopener noreferrer" className="underline">
+                                      \<a href={mesaj.mesaj.slice(9)} target="\_blank" rel="noopener noreferrer" className="underline">
 
                                         Fotoğrafı aç
 
-                                      </a>
+                                      \</a>
 
                                     ) : (
 
-                                      <OzelSohbetFotografi yol={mesaj.mesaj.slice(9)} />
+                                      \<OzelSohbetFotografi yol={mesaj.mesaj.slice(9)} />
 
                                     )
 
                                   ) : mesaj.mesaj.startsWith("[PG_KONUM]") ? (
 
-                                    <a
+                                    \<a
 
-                                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mesaj.mesaj.slice(10))}`}
+                                      href={\`https\://www\.google.com/maps/search/?api=1&query=${encodeURIComponent(mesaj.mesaj.slice(10))}\`}
 
-                                      target="_blank"
+                                      target="\_blank"
 
                                       rel="noopener noreferrer"
 
@@ -3301,23 +2784,21 @@ export default function MesajlarSayfasi() {
 
                                       Paylaşılan konumu haritada aç
 
-                                    </a>
+                                    \</a>
 
                                   ) : (
 
-                                    <p className="whitespace-pre-wrap break-words text-sm leading-6">
+                                    \<p className="whitespace-pre-wrap break-words text-sm leading-6">
 
                                       {mesaj.mesaj}
 
-                                    </p>
+                                    \</p>
 
                                   )}
 
+                                  \<div
 
-
-                                  <div
-
-                                    className={`mt-1.5 flex items-center justify-end gap-1 text-[11px] ${
+                                    className={\`mt-1.5 flex items-center justify-end gap-1 text-[11px] ${
 
                                       benimMesajim
 
@@ -3325,11 +2806,11 @@ export default function MesajlarSayfasi() {
 
                                         : "text-slate-400"
 
-                                    }`}
+                                    }\`}
 
                                   >
 
-                                    <span>
+                                    \<span>
 
                                       {saatYaz(
 
@@ -3337,39 +2818,33 @@ export default function MesajlarSayfasi() {
 
                                       )}
 
-                                    </span>
-
-
+                                    \</span>
 
                                     {benimMesajim &&
 
                                       (mesaj.okundu ? (
 
-                                        <CheckCheck size={14} />
+                                        \<CheckCheck size={14} />
 
                                       ) : (
 
-                                        <Check size={14} />
+                                        \<Check size={14} />
 
                                       ))}
 
-                                  </div>
+                                  \</div>
 
-                                </div>
+                                \</div>
 
-                              </div>
+                              \</div>
 
-
-
-                              {/* GELEN MESAJI ŞİKÂYET ET */}
-
-
+                              {/\* GELEN MESAJI ŞİKÂYET ET \*/}
 
                               {!benimMesajim && !aktifSohbet.silinmisKullanici && mesaj.gonderen_id && (
 
-                                <div className="mt-1 flex justify-start pl-2">
+                                \<div className="mt-1 flex justify-start pl-2">
 
-                                  <button
+                                  \<button
 
                                     type="button"
 
@@ -3389,17 +2864,17 @@ export default function MesajlarSayfasi() {
 
                                   >
 
-                                    <Flag size={12} />
+                                    \<Flag size={12} />
 
                                     Mesajı Şikâyet Et
 
-                                  </button>
+                                  \</button>
 
-                                </div>
+                                \</div>
 
                               )}
 
-                            </div>
+                            \</div>
 
                           );
 
@@ -3407,47 +2882,43 @@ export default function MesajlarSayfasi() {
 
                       )}
 
-                    </div>
+                    \</div>
 
-                  </div>
+                  \</div>
 
+                  {/\* MESAJ YAZMA ALANI \*/}
 
-
-                  {/* MESAJ YAZMA ALANI */}
-
-
-
-                  <div className="border-t border-purple-100 bg-white p-3 sm:p-4">
+                  \<div className="border-t border-purple-100 bg-white p-3 sm:p-4">
 
                     {aktifSohbet.silinmisKullanici ? (
 
-                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-sm font-medium text-slate-600">
+                      \<div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-sm font-medium text-slate-600">
 
                         Bu kullanıcı hesabını silmiş. Mesaj geçmişini görebilirsin ancak yeni mesaj gönderemezsin.
 
-                      </div>
+                      \</div>
 
                     ) : aktifSohbet.ilanId === null || !sohbetIlanlari[aktifSohbet.ilanId] ? (
 
-                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-sm font-medium text-slate-600">
+                      \<div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-sm font-medium text-slate-600">
 
                         Bu ilan artık mevcut değil. Mesaj geçmişini görüntüleyebilirsin.
 
-                      </div>
+                      \</div>
 
                     ) : engelYukleniyor ? (
 
-                      <div className="rounded-xl bg-gray-50 p-4 text-center text-sm text-gray-500">
+                      \<div className="rounded-xl bg-gray-50 p-4 text-center text-sm text-gray-500">
 
                         Mesajlaşma durumu kontrol ediliyor...
 
-                      </div>
+                      \</div>
 
                     ) : engelVar ? (
 
-                      <div className="rounded-xl border border-red-100 bg-red-50 p-4 text-center text-sm font-medium text-red-700">
+                      \<div className="rounded-xl border border-red-100 bg-red-50 p-4 text-center text-sm font-medium text-red-700">
 
-                        <Ban
+                        \<Ban
 
                           size={22}
 
@@ -3455,19 +2926,17 @@ export default function MesajlarSayfasi() {
 
                         />
 
-
-
                         {benEngelledim
 
                           ? "Bu kullanıcıyı engelledin. Mesaj göndermek için engeli kaldırmalısın."
 
                           : "Bu konuşmada mesajlaşma kullanılamıyor."}
 
-                      </div>
+                      \</div>
 
                     ) : aktifSohbet.digerKisi && aktifSohbet.ilanId !== null ? (
 
-                      <CevapYaz
+                      \<CevapYaz
 
                         key={aktifSohbet.anahtar}
 
@@ -3479,33 +2948,29 @@ export default function MesajlarSayfasi() {
 
                     ) : null}
 
-                  </div>
+                  \</div>
 
-                </>
+                \</>
 
               )}
 
-            </section>
+            \</section>
 
-          </div>
+          \</div>
 
         )}
 
-      </div>
+      \</div>
 
+      {/\* ============================== \*/}
 
+      {/\* ŞİKÂYET PENCERESİ \*/}
 
-      {/* ============================== */}
-
-      {/* ŞİKÂYET PENCERESİ */}
-
-      {/* ============================== */}
-
-
+      {/\* ============================== \*/}
 
       {sikayet && (
 
-        <div
+        \<div
 
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
 
@@ -3521,7 +2986,7 @@ export default function MesajlarSayfasi() {
 
         >
 
-          <div
+          \<div
 
             role="dialog"
 
@@ -3533,27 +2998,21 @@ export default function MesajlarSayfasi() {
 
           >
 
+            {/\* PENCERE BAŞLIĞI \*/}
 
+            \<div className="flex items-start justify-between border-b border-slate-100 p-5 sm:p-6">
 
-            {/* PENCERE BAŞLIĞI */}
+              \<div className="flex items-start gap-3">
 
+                \<div className="rounded-2xl bg-red-50 p-3 text-red-600">
 
+                  \<Flag size={23} />
 
-            <div className="flex items-start justify-between border-b border-slate-100 p-5 sm:p-6">
+                \</div>
 
-              <div className="flex items-start gap-3">
+                \<div>
 
-                <div className="rounded-2xl bg-red-50 p-3 text-red-600">
-
-                  <Flag size={23} />
-
-                </div>
-
-
-
-                <div>
-
-                  <h2
+                  \<h2
 
                     id="sikayet-baslik"
 
@@ -3567,23 +3026,19 @@ export default function MesajlarSayfasi() {
 
                       : "Kullanıcıyı Şikâyet Et"}
 
-                  </h2>
+                  \</h2>
 
-
-
-                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                  \<p className="mt-1 text-xs leading-5 text-slate-500">
 
                     Şikâyetin inceleme için kaydedilecektir.
 
-                  </p>
+                  \</p>
 
-                </div>
+                \</div>
 
-              </div>
+              \</div>
 
-
-
-              <button
+              \<button
 
                 type="button"
 
@@ -3597,19 +3052,15 @@ export default function MesajlarSayfasi() {
 
               >
 
-                <X size={20} />
+                \<X size={20} />
 
-              </button>
+              \</button>
 
-            </div>
+            \</div>
 
+            {/\* FORM \*/}
 
-
-            {/* FORM */}
-
-
-
-            <form
+            \<form
 
               onSubmit={(e) => {
 
@@ -3623,43 +3074,33 @@ export default function MesajlarSayfasi() {
 
             >
 
-
-
-              {/* ŞİKÂYET EDİLEN MESAJ */}
-
-
+              {/\* ŞİKÂYET EDİLEN MESAJ \*/}
 
               {sikayet.tur === "mesaj" && (
 
-                <div className="rounded-xl border border-purple-100 bg-purple-50 p-4">
+                \<div className="rounded-xl border border-purple-100 bg-purple-50 p-4">
 
-                  <p className="mb-2 text-xs font-bold text-purple-700">
+                  \<p className="mb-2 text-xs font-bold text-purple-700">
 
                     Şikâyet edilen mesaj
 
-                  </p>
+                  \</p>
 
-
-
-                  <p className="max-h-28 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">
+                  \<p className="max-h-28 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">
 
                     {sikayet.mesajMetni}
 
-                  </p>
+                  \</p>
 
-                </div>
+                \</div>
 
               )}
 
+              {/\* SEBEP \*/}
 
+              \<div>
 
-              {/* SEBEP */}
-
-
-
-              <div>
-
-                <label
+                \<label
 
                   htmlFor="sikayet-sebebi"
 
@@ -3669,13 +3110,11 @@ export default function MesajlarSayfasi() {
 
                   Şikâyet nedeni
 
-                  <span className="ml-1 text-red-500">*</span>
+                  \<span className="ml-1 text-red-500">\*\</span>
 
-                </label>
+                \</label>
 
-
-
-                <select
+                \<select
 
                   id="sikayet-sebebi"
 
@@ -3695,17 +3134,15 @@ export default function MesajlarSayfasi() {
 
                 >
 
-                  <option value="">
+                  \<option value="">
 
                     Bir neden seç
 
-                  </option>
-
-
+                  \</option>
 
                   {SIKAYET_SEBEPLERI.map((sebep) => (
 
-                    <option
+                    \<option
 
                       key={sebep.value}
 
@@ -3715,23 +3152,19 @@ export default function MesajlarSayfasi() {
 
                       {sebep.label}
 
-                    </option>
+                    \</option>
 
                   ))}
 
-                </select>
+                \</select>
 
-              </div>
+              \</div>
 
+              {/\* AÇIKLAMA \*/}
 
+              \<div>
 
-              {/* AÇIKLAMA */}
-
-
-
-              <div>
-
-                <label
+                \<label
 
                   htmlFor="sikayet-aciklama"
 
@@ -3741,17 +3174,15 @@ export default function MesajlarSayfasi() {
 
                   Açıklama
 
-                  <span className="ml-2 text-xs font-normal text-slate-400">
+                  \<span className="ml-2 text-xs font-normal text-slate-400">
 
                     İsteğe bağlı
 
-                  </span>
+                  \</span>
 
-                </label>
+                \</label>
 
-
-
-                <textarea
+                \<textarea
 
                   id="sikayet-aciklama"
 
@@ -3775,25 +3206,19 @@ export default function MesajlarSayfasi() {
 
                 />
 
-
-
-                <p className="mt-1 text-right text-xs text-slate-400">
+                \<p className="mt-1 text-right text-xs text-slate-400">
 
                   {sikayetAciklama.length}/2000
 
-                </p>
+                \</p>
 
-              </div>
+              \</div>
 
-
-
-              {/* HATA */}
-
-
+              {/\* HATA \*/}
 
               {sikayetHata && (
 
-                <div
+                \<div
 
                   role="alert"
 
@@ -3803,17 +3228,13 @@ export default function MesajlarSayfasi() {
 
                   {sikayetHata}
 
-                </div>
+                \</div>
 
               )}
 
+              {/\* BİLGİ \*/}
 
-
-              {/* BİLGİ */}
-
-
-
-              <p className="text-xs leading-5 text-slate-500">
+              \<p className="text-xs leading-5 text-slate-500">
 
                 Şikâyet göndermek kullanıcıyı otomatik
 
@@ -3821,17 +3242,13 @@ export default function MesajlarSayfasi() {
 
                 ekranından ayrıca engelleyebilirsin.
 
-              </p>
+              \</p>
 
+              {/\* BUTONLAR \*/}
 
+              \<div className="flex gap-3 pt-1">
 
-              {/* BUTONLAR */}
-
-
-
-              <div className="flex gap-3 pt-1">
-
-                <button
+                \<button
 
                   type="button"
 
@@ -3845,11 +3262,9 @@ export default function MesajlarSayfasi() {
 
                   Vazgeç
 
-                </button>
+                \</button>
 
-
-
-                <button
+                \<button
 
                   type="submit"
 
@@ -3869,7 +3284,7 @@ export default function MesajlarSayfasi() {
 
                     <>
 
-                      <Loader2
+                      \<Loader2
 
                         size={17}
 
@@ -3879,33 +3294,33 @@ export default function MesajlarSayfasi() {
 
                       Gönderiliyor
 
-                    </>
+                    \</>
 
                   ) : (
 
                     <>
 
-                      <Flag size={17} />
+                      \<Flag size={17} />
 
                       Şikâyeti Gönder
 
-                    </>
+                    \</>
 
                   )}
 
-                </button>
+                \</button>
 
-              </div>
+              \</div>
 
-            </form>
+            \</form>
 
-          </div>
+          \</div>
 
-        </div>
+        \</div>
 
       )}
 
-    </main>
+    \</main>
 
   );
 
