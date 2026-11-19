@@ -1,5 +1,5 @@
 "use client";
-
+import UygulamayiIndir from "./UygulamayiIndir";
 import { supabase } from "@/lib/supabase";
 import HareketliVitrin from "./HareketliVitrin";
 import HaritaModal from "./HaritaModal";
@@ -35,9 +35,51 @@ import {
   Zap,
   X,
   SlidersHorizontal,
+  Apple,
+  Play,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { turkiyeKonumlari } from "../lib/turkiye-konumlari";
+
+// Uygulamalar mağazalarda yayınlandığında gerçek adreslerini buraya ekleyin.
+// Bağlantı boşken butonlar "Çok yakında" durumunda kalır.
+const APP_STORE_URL = "";
+const GOOGLE_PLAY_URL = "";
+
+function MagazaBaglantisi({
+  tur,
+  url,
+}: {
+  tur: "apple" | "google";
+  url: string;
+}) {
+  const yayinlandi = url.startsWith("https://");
+  const apple = tur === "apple";
+  const Icon = apple ? Apple : Play;
+  const ad = apple ? "App Store" : "Google Play";
+  const stil = "inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/15 px-3 py-2.5 text-white transition sm:flex-none sm:px-5";
+  const icerik = (
+    <>
+      <Icon size={21} className="shrink-0" aria-hidden="true" />
+      <span className="flex flex-col items-start leading-tight">
+        <span className="text-[10px] font-medium text-white/80">
+          {yayinlandi ? "Şimdi indir" : "Çok yakında"}
+        </span>
+        <span className="text-xs font-extrabold sm:text-sm">{ad}</span>
+      </span>
+    </>
+  );
+
+  return yayinlandi ? (
+    <a href={url} target="_blank" rel="noopener noreferrer" className={`${stil} hover:bg-white/25`} aria-label={`${ad} üzerinden Paylaş Gitsin'i indir`}>
+      {icerik}
+    </a>
+  ) : (
+    <span className={`${stil} cursor-default opacity-90`} aria-label={`${ad} uygulaması çok yakında`}>
+      {icerik}
+    </span>
+  );
+}
 
 const kategoriler = [
   "Tümü",
@@ -540,6 +582,25 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-[#FAF8FF] text-slate-900">
+      {/* UYGULAMA MAĞAZALARI DUYURU BANDI */}
+      <section aria-label="Mobil uygulama duyurusu" className="bg-gradient-to-r from-[#4c168c] via-[#7022a4] to-[#a44767] px-3 py-3 text-white sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 sm:flex-row">
+          <div className="flex items-center gap-2.5 text-center sm:text-left">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
+              <Smartphone size={20} aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-sm font-extrabold leading-tight">Paylaş Gitsin cebine geliyor!</p>
+              <p className="mt-0.5 text-[11px] font-medium text-white/80">iOS ve Android uygulamamız çok yakında.</p>
+            </div>
+          </div>
+          <div className="flex w-full max-w-sm gap-2 sm:w-auto sm:max-w-none">
+            <MagazaBaglantisi tur="apple" url={APP_STORE_URL} />
+            <MagazaBaglantisi tur="google" url={GOOGLE_PLAY_URL} />
+          </div>
+        </div>
+      </section>
+
       {/* ÜST MENÜ */}
       <header className="sticky top-0 z-40 border-b border-purple-100 bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
@@ -1579,6 +1640,7 @@ export default function Home() {
       </div>
 
       {/* ALT BİLGİ */}
+      <UygulamayiIndir />
       <footer className="border-t border-purple-100 bg-white px-4 py-9">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
           <div>
