@@ -696,48 +696,41 @@ export default function MesajlarSayfasi() {
 
       }
 
-      const sonuclar = await Promise.all(
-
-        ids.map((id) => supabase.rpc("sohbet_durum_bilgisi", { p_sohbet_id: id }))
-
-      );
-
-      if (iptal) return;
-
-      const yeni: Record<string, SohbetDurumu> = {};
-
-      let hataVar = false;
-
-      sonuclar.forEach((sonuc, index) => {
-
-        if (sonuc.error) {
-
-          hataVar = true;
-
-          console.error("Sohbet durumu alınamadı:", sonuc.error);
-
-          return;
-
-        }
-
-        const kayit = sonuc.data?.[0] as SohbetDurumu | undefined;
-
-        if (kayit && kayit.sohbet_id === ids[index] &&
-
-            (kayit.benim_tarafim === 1 || kayit.benim_tarafim === 2)) {
-
-          yeni[ids[index]] = kayit;
-
-        }
-
+      // Her sohbeti yetkili RPC sonucuyla tek tek göster; en yavaş
+      // sohbetin diğer konuşmaları bekletmesine gerek yok.
+      setSohbetDurumlari((onceki) => {
+        const guncel: Record<string, SohbetDurumu> = {};
+        for (const id of ids) if (onceki[id]) guncel[id] = onceki[id];
+        return guncel;
       });
 
-      setSohbetDurumlari(yeni);
+      let hataVar = false;
+      await Promise.all(ids.map(async (id) => {
+        try {
+          const sonuc = await supabase.rpc("sohbet_durum_bilgisi", { p_sohbet_id: id });
+          if (iptal) return;
+          if (sonuc.error) {
+            hataVar = true;
+            console.error("Sohbet durumu alınamadı:", sonuc.error);
+            return;
+          }
+          const kayit = sonuc.data?.[0] as SohbetDurumu | undefined;
+          if (kayit && kayit.sohbet_id === id &&
+              (kayit.benim_tarafim === 1 || kayit.benim_tarafim === 2)) {
+            setSohbetDurumlari((onceki) => ({ ...onceki, [id]: kayit }));
+          }
+        } catch (error) {
+          if (!iptal) {
+            hataVar = true;
+            console.error("Sohbet durumu hatası:", error);
+          }
+        }
+      }));
 
-      setHata((onceki) => hataVar ? "Bazı sohbetlerin erişim bilgisi alınamadı. Lütfen sayfayı yenile." :
-
-        onceki.startsWith("Bazı sohbetlerin erişim bilgisi") ? "" : onceki);
-
+      if (iptal) return;
+      setHata((onceki) => hataVar
+        ? "Bazı sohbetlerin erişim bilgisi alınamadı. Lütfen sayfayı yenile."
+        : onceki.startsWith("Bazı sohbetlerin erişim bilgisi") ? "" : onceki);
       setDurumlarYukleniyor(false);
 
     }
@@ -1904,34 +1897,37 @@ export default function MesajlarSayfasi() {
 
   // ==============================
 
-  if (yukleniyor || durumlarYukleniyor) {
-
+  // Veri beklerken sayfanın yerleşimini hemen göster; tam ekran
+  // yükleme geçişi yerine sohbet listesinin iskeleti kullanılır.
+  if (yukleniyor) {
     return (
-
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#FAF7FF]">
-
-        <div className="text-center">
-
-          <MessageCircle
-
-            size={42}
-
-            className="mx-auto mb-4 animate-pulse text-purple-600"
-
-          />
-
-          <p className="font-semibold text-slate-600">
-
-            Mesajların yükleniyor...
-
-          </p>
-
+      <main className="min-h-screen bg-[#FAF7FF] px-3 py-5 text-slate-900 sm:px-6 sm:py-8">
+        <div className="mx-auto max-w-7xl">
+          <Link href="/" className="text-sm font-semibold text-purple-700">← Ana Sayfa</Link>
+          <div className="mt-5 flex items-center gap-3">
+            <div className="rounded-2xl bg-purple-100 p-3 text-purple-700"><MessageCircle size={27} /></div>
+            <div><h1 className="text-2xl font-extrabold text-purple-950">Mesajlarım</h1>
+              <p className="text-sm text-slate-500">Paylaş, konuş, yardımlaş.</p></div>
+          </div>
+          <div className="mt-6 overflow-hidden rounded-3xl border border-purple-100 bg-white shadow-lg md:grid md:grid-cols-[360px_minmax(0,1fr)]">
+            <div className="space-y-4 p-5 md:border-r md:border-slate-100">
+              <div className="text-lg font-extrabold text-purple-950">Konuşmalar</div>
+              <div className="h-11 animate-pulse rounded-xl bg-slate-100" />
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center gap-3 border-b border-slate-100 py-3">
+                  <div className="h-12 w-12 shrink-0 animate-pulse rounded-full bg-purple-100" />
+                  <div className="flex-1 space-y-2"><div className="h-3 w-2/3 animate-pulse rounded bg-slate-100" />
+                    <div className="h-3 w-1/2 animate-pulse rounded bg-slate-100" /></div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden min-h-[420px] items-center justify-center bg-[#F8F5FF] text-sm text-slate-400 md:flex">
+              Konuşmalar hazırlanıyor...
+            </div>
+          </div>
         </div>
-
       </main>
-
     );
-
   }
 
   // ==============================
@@ -2046,9 +2042,18 @@ export default function MesajlarSayfasi() {
 
         {/* BOŞ MESAJLAR */}
 
-        {durumlarYukleniyor ? (
+        {durumlarYukleniyor && sohbetListesi.length === 0 ? (
 
-          <div className="rounded-2xl bg-white p-8 text-center text-slate-500">Sohbet bilgileri yükleniyor...</div>
+          <div className="rounded-2xl border border-purple-100 bg-white p-6 shadow-sm">
+            <p className="mb-4 text-sm font-semibold text-purple-800">Konuşmalar hazırlanıyor...</p>
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="mb-3 flex items-center gap-3 rounded-xl border border-slate-100 p-3">
+                <div className="h-11 w-11 shrink-0 animate-pulse rounded-full bg-purple-100" />
+                <div className="flex-1 space-y-2"><div className="h-3 w-1/2 animate-pulse rounded bg-slate-100" />
+                  <div className="h-3 w-3/4 animate-pulse rounded bg-slate-100" /></div>
+              </div>
+            ))}
+          </div>
 
         ) : sohbetListesi.length === 0 ? (
 
