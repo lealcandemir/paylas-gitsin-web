@@ -11,6 +11,7 @@ const sections = [
   {
     title: "2. Hesap, profil ve giriş bilgileri",
     paragraphs: [
+      "Platform üyeliği için 18 yaşını doldurmuş olmak gereklidir. Bu şart kapsamında kullanıcının yaş beyanı ve beyan tarihi kaydedilir. Bu işlem için doğum tarihi veya kimlik belgesi talep edilmez. Yaş beyanı, kimlik üzerinden yaş doğrulaması niteliğinde değildir.",
       "Üyelik ve oturum işlemlerinde e-posta adresi, kullanıcı kimliği, kimlik doğrulama ve hesap işlem bilgileri işlenir. Kullanıcı tarafından sağlanan ad, kullanıcı adı, profil fotoğrafı ve diğer profil alanları, ilgili özelliklerin sunulması amacıyla işlenebilir.",
       "Google veya Apple ile giriş seçildiğinde, kimlik doğrulama amacıyla ilgili sağlayıcıyla gerekli hesap bilgileri paylaşılabilir. Sağlayıcı tarafından iletilen kullanıcı kimliği, e-posta adresi ve mevcut olması halinde ad ve profil bilgileri işlenebilir. Apple ile giriş sırasında E-postamı Gizle seçeneği kullanıldığında Apple tarafından oluşturulan yönlendirme e-posta adresi kullanılabilir. Parolalar kimlik doğrulama altyapısı üzerinden yönetilir; parolanızı diğer kişilerle paylaşmamalısınız.",
     ],

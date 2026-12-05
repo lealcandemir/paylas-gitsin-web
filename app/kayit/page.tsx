@@ -33,6 +33,7 @@ export default function KayitPage() {
   const [hataMi, setHataMi] = useState(false);
   const [yukleniyor, setYukleniyor] = useState(false);
   const [sozlesmeOnay, setSozlesmeOnay] = useState(false);
+  const [yasOnayi, setYasOnayi] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaSurum, setCaptchaSurum] = useState(0);
   const captchaSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -48,6 +49,7 @@ export default function KayitPage() {
       bildirim("Şifren en az 8 karakter olmalıdır.", true);
       return;
     }
+    if (!yasOnayi) { bildirim("Üye olmak için 18 yaşını doldurmuş olmalısın.", true); return; }
     if (!sozlesmeOnay) {
       bildirim("Üye olmak için Kullanıcı Sözleşmesi'ni kabul etmelisin.", true);
       return;
@@ -98,6 +100,7 @@ export default function KayitPage() {
   }
 
   async function googleIleGiris() {
+    if (!yasOnayi) { bildirim("Üye olmak için 18 yaşını doldurmuş olmalısın.", true); return; }
     if (!sozlesmeOnay) {
       bildirim("Google ile devam etmek için Kullanıcı Sözleşmesi'ni kabul etmelisin.", true);
       return;
@@ -206,6 +209,18 @@ export default function KayitPage() {
               <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
+                  checked={yasOnayi}
+                  onChange={(e) => setYasOnayi(e.target.checked)}
+                  className="mt-1 h-4 w-4 shrink-0 accent-purple-700"
+                />
+                <span className="text-xs leading-6 text-slate-700 sm:text-sm">
+                  18 yaşımı doldurduğumu beyan ediyorum.
+                </span>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
                   checked={sozlesmeOnay}
                   onChange={(e) => setSozlesmeOnay(e.target.checked)}
                   className="mt-1 h-4 w-4 shrink-0 accent-purple-700"
@@ -259,7 +274,7 @@ export default function KayitPage() {
 
             <button
               type="submit"
-              disabled={yukleniyor || !sozlesmeOnay || !captchaSiteKey || !captchaToken}
+              disabled={yukleniyor || !yasOnayi || !sozlesmeOnay || !captchaSiteKey || !captchaToken}
               className="w-full rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#9333EA] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-200 transition hover:from-[#6D28D9] hover:to-[#7E22CE] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {yukleniyor ? "Hesabın oluşturuluyor..." : "Ücretsiz hesap oluştur"}
@@ -290,7 +305,7 @@ export default function KayitPage() {
             <button
               type="button"
               onClick={googleIleGiris}
-              disabled={yukleniyor || !sozlesmeOnay}
+              disabled={yukleniyor || !yasOnayi || !sozlesmeOnay}
               className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-800 transition hover:border-purple-300 hover:bg-purple-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <GoogleLogo />

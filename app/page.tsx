@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import UygulamayiIndir from "./UygulamayiIndir";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -1661,7 +1661,13 @@ export default function Home() {
             Ücretsiz paylaşım, daha güçlü bir topluluk.
           </p>
         </div>
-      </footer>
+        <div className="mx-auto mt-6 flex max-w-7xl flex-wrap justify-center gap-x-6 gap-y-3 border-t border-purple-100 pt-5 text-xs font-semibold text-purple-700">
+    <a href="/destek">Destek ve İletişim</a>
+    <a href="/hukuki/2026-12-05/kullanici-sozlesmesi">Kullanıcı Sözleşmesi</a>
+    <a href="/hukuki/2026-12-05/gizlilik-politikasi">Gizlilik Politikası</a>
+    <a href="/hukuki/2026-12-05/kvkk">KVKK Aydınlatma Metni</a>
+  </div>
+</footer>
     </main>
   );
 }

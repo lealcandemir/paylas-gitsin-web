@@ -18,6 +18,7 @@ const sections = [
   {
     title: "3. Üyelik ve hesap güvenliği",
     paragraphs: [
+      'Paylaş Gitsin platformuna yalnızca 18 yaşını doldurmuş kişiler üye olabilir. Kullanıcı, üyelik veya sözleşme onayı sırasında 18 yaşını doldurduğunu beyan eder. Yaş şartını karşılamayan kişiler üye olamaz. Yaş beyanının gerçeğe aykırı olduğunun tespit edilmesi halinde hesap, uygulanabilir mevzuat çerçevesinde sınırlandırılabilir veya kapatılabilir.',
       'Kullanıcı, verdiği bilgilerin doğru ve güncel olmasından ve hesabının güvenliği için makul önlemleri almaktan sorumludur. Hesabı üzerinden gerçekleştirilen işlemlere ilişkin sorumluluğu, somut olay ve uygulanabilir mevzuat çerçevesinde değerlendirilir.',
       'Başkasının kimliğine bürünmek, yetkisiz hesap kullanmak, sahte hesaplarla platformu kötüye kullanmak veya güvenlik önlemlerini aşmaya çalışmak yasaktır. Yetkisiz erişim şüphesinde Platform ile iletişime geçilebilir.',
     ],

@@ -12,9 +12,11 @@ export default function SozlesmeOnayPage() {
   const router = useRouter();
 
   const [onaylandi, setOnaylandi] = useState(false);
+  const [yasOnayi, setYasOnayi] = useState(false);
   const [yukleniyor, setYukleniyor] = useState(false);
   const [kontrolEdiliyor, setKontrolEdiliyor] = useState(true);
   const [hata, setHata] = useState("");
+  const [hesapIslemi, setHesapIslemi] = useState(false);
 
   useEffect(() => {
     let iptal = false;
@@ -38,6 +40,9 @@ export default function SozlesmeOnayPage() {
           .select("id")
           .eq("kullanici_id", user.id)
           .eq("sozlesme_surumu", SOZLESME_SURUMU)
+          .eq("kvkk_surumu", SOZLESME_SURUMU)
+          .eq("gizlilik_surumu", SOZLESME_SURUMU)
+          .not("yas_onay_tarihi", "is", null)
           .limit(1);
 
         if (iptal) return;
@@ -67,8 +72,89 @@ export default function SozlesmeOnayPage() {
     };
   }, [router]);
 
+  async function cikisYap() {
+    if (hesapIslemi || yukleniyor) return;
+
+    setHesapIslemi(true);
+    setHata("");
+
+    try {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) throw error;
+
+      window.location.replace("/giris");
+    } catch (err) {
+      setHata(err instanceof Error ? err.message : "Çıkış yapılamadı.");
+    } finally {
+      setHesapIslemi(false);
+    }
+  }
+
+  async function hesabiKaliciSil() {
+    if (hesapIslemi || yukleniyor) return;
+
+    setHesapIslemi(true);
+    setHata("");
+
+    try {
+      const { data: { user }, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError || !user) {
+        throw new Error("Oturum doğrulanamadı.");
+      }
+
+      if (!window.confirm(
+        "Hesabın, profilin ve ilanların kalıcı olarak silinecek. Diğer kullanıcıların geçmiş sohbetlerinde anonimleştirilmiş mesajlar kalabilir. Devam etmek istiyor musun?"
+      )) return;
+
+      const onay = window.prompt(
+        "Bu işlem geri alınamaz. Onaylamak için HESABIMI SİL yaz."
+      );
+
+      if (onay !== "HESABIMI SİL") return;
+
+      const { data: { session }, error: sessionError } =
+        await supabase.auth.getSession();
+
+      if (sessionError || !session || session.user.id !== user.id) {
+        throw new Error("Oturum değişti. Lütfen yeniden giriş yap.");
+      }
+
+      const { data, error } = await supabase.functions.invoke(
+        "hesap-sil",
+        { method: "POST" }
+      );
+
+      if (error || !data?.success) {
+        if (data?.recoveryRequired) {
+          throw new Error("Silme işleminin sonucu kontrol edilmeli. Destek ekibiyle iletişime geç.");
+        }
+
+        if (data?.error === "ISLEM_DEVAM_EDIYOR") {
+          throw new Error("Hesap silme işlemi devam ediyor.");
+        }
+
+        throw new Error(
+          data?.error || error?.message || "Hesap silinemedi."
+        );
+      }
+
+      await supabase.auth.signOut({ scope: "local" });
+
+      window.location.replace("/giris?hesapSilindi=1");
+    } catch (err) {
+      setHata(
+        err instanceof Error ? err.message : "Hesap silinemedi."
+      );
+    } finally {
+      setHesapIslemi(false);
+    }
+  }
+
   async function sozlesmeyiOnayla() {
-    if (!onaylandi || yukleniyor) return;
+    if (!onaylandi || !yasOnayi || yukleniyor || kontrolEdiliyor || hesapIslemi) return;
 
     setYukleniyor(true);
     setHata("");
@@ -85,7 +171,7 @@ export default function SozlesmeOnayPage() {
       }
 
       const { error: rpcHatasi } = await supabase.rpc(
-        "sozlesmeyi_kabul_et_v2", { p_surum: SOZLESME_SURUMU }
+        "sozlesmeyi_kabul_et_v3", { p_surum: SOZLESME_SURUMU, p_yas_onayi: yasOnayi }
       );
 
       if (rpcHatasi) {
@@ -98,6 +184,9 @@ export default function SozlesmeOnayPage() {
         .select("id")
         .eq("kullanici_id", user.id)
         .eq("sozlesme_surumu", SOZLESME_SURUMU)
+          .eq("kvkk_surumu", SOZLESME_SURUMU)
+          .eq("gizlilik_surumu", SOZLESME_SURUMU)
+          .not("yas_onay_tarihi", "is", null)
         .limit(1);
 
       if (error) {
@@ -161,6 +250,18 @@ export default function SozlesmeOnayPage() {
         <label className="mt-6 flex cursor-pointer items-start gap-3">
           <input
             type="checkbox"
+            checked={yasOnayi}
+            onChange={(e) => setYasOnayi(e.target.checked)}
+            className="mt-1 h-4 w-4 accent-purple-700"
+          />
+          <span className="text-sm leading-6 text-gray-700">
+            18 yaşımı doldurduğumu beyan ediyorum.
+          </span>
+        </label>
+
+        <label className="mt-6 flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
             checked={onaylandi}
             onChange={(e) => setOnaylandi(e.target.checked)}
             className="mt-1 h-4 w-4 accent-purple-700"
@@ -201,7 +302,7 @@ export default function SozlesmeOnayPage() {
         <button
           type="button"
           onClick={sozlesmeyiOnayla}
-          disabled={!onaylandi || yukleniyor || kontrolEdiliyor}
+          disabled={!onaylandi || !yasOnayi || yukleniyor || kontrolEdiliyor || hesapIslemi}
           className="mt-6 w-full rounded-xl bg-purple-700 p-3.5 font-bold text-white hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {yukleniyor
@@ -210,6 +311,39 @@ export default function SozlesmeOnayPage() {
               ? "Kontrol ediliyor..."
               : "Onayla ve Devam Et"}
         </button>
+
+        <div className="mt-5 space-y-3 border-t border-purple-100 pt-5">
+          <p className="text-center text-xs leading-5 text-gray-500">
+            Yaş şartını karşılamıyorsan veya sözleşmeyi kabul etmek
+            istemiyorsan hesabından çıkabilir ya da hesabını silebilirsin.
+          </p>
+
+          <button
+            type="button"
+            onClick={cikisYap}
+            disabled={hesapIslemi || yukleniyor}
+            className="w-full rounded-xl border border-gray-200 p-3 font-semibold text-gray-600 disabled:opacity-50"
+          >
+            Çıkış Yap
+          </button>
+
+          <button
+            type="button"
+            onClick={hesabiKaliciSil}
+            disabled={hesapIslemi || yukleniyor}
+            className="w-full rounded-xl border border-red-200 p-3 font-semibold text-red-600 disabled:opacity-50"
+          >
+            {hesapIslemi ? "İşlem yapılıyor..." : "Hesabımı Kalıcı Sil"}
+          </button>
+        </div>
+
+        <Link
+          href="/destek"
+          target="_blank"
+          className="mt-5 block text-center text-sm font-semibold text-purple-700 underline"
+        >
+          Yardıma mı ihtiyacın var? Destek ve İletişim
+        </Link>
 
         {hata && (
           <p className="mt-3 text-center text-sm text-red-600">

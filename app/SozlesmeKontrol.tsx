@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 const SOZLESME_SURUMU = "2026-12-05";
 
 const SERBEST_SAYFALAR = [
+  "/destek",
   "/sozlesme-onay",
   "/giris",
   "/kayit",
@@ -52,6 +53,9 @@ export default function SozlesmeKontrol() {
           .select("id")
           .eq("kullanici_id", user.id)
           .eq("sozlesme_surumu", SOZLESME_SURUMU)
+          .eq("kvkk_surumu", SOZLESME_SURUMU)
+          .eq("gizlilik_surumu", SOZLESME_SURUMU)
+          .not("yas_onay_tarihi", "is", null)
           .limit(1);
 
         if (!aktif || mevcutKontrol !== kontrolNo.current) return;

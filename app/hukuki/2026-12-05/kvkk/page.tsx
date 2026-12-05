@@ -16,8 +16,8 @@ const faaliyetler = [
   },
   {
     baslik: "Üyelik ve kimlik doğrulama",
-    veriler: "Ad ve soyad, e-posta adresi, kullanıcı kimliği, Google veya Apple tarafından iletilen hesap bilgileri, Apple yönlendirme e-posta adresi, kimlik doğrulama bilgileri, üyelik ve sözleşme kayıtları.",
-    amac: "Üyelik hesabının oluşturulması, kullanıcı girişinin sağlanması, oturumların ve hesap güvenliğinin yönetilmesi.",
+    veriler: "Ad ve soyad, e-posta adresi, kullanıcı kimliği, Google veya Apple tarafından iletilen hesap bilgileri, Apple yönlendirme e-posta adresi, kimlik doğrulama bilgileri, üyelik ve sözleşme kayıtları, 18 yaş beyanı ve beyan tarihi.",
+    amac: "Üyelik hesabının oluşturulması, kullanıcı girişinin sağlanması, oturumların ve hesap güvenliğinin yönetilmesi, üyelik için belirlenen asgari yaş şartına ilişkin kullanıcı beyanının alınması ve kaydedilmesi.",
     sebep: "KVKK m. 5/2-c: Sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması ve gerekli bulunması.",
   },
   {
