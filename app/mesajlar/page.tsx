@@ -1,4 +1,4 @@
-
+﻿
 
 "use client";
 
@@ -495,6 +495,8 @@ export default function MesajlarSayfasi() {
 
     useState<EngelDurumu | null>(null);
 
+  const [sohbetSiliniyor, setSohbetSiliniyor] = useState(false);
+
   const [engelIslemde, setEngelIslemde] =
 
     useState(false);
@@ -551,7 +553,10 @@ export default function MesajlarSayfasi() {
 
   // ==============================
 
+  const mesajIstekRef = useRef(0);
+
   const mesajlariGetir = useCallback(async () => {
+    const istekId = ++mesajIstekRef.current;
 
     const { data, error } = await supabase
 
@@ -568,6 +573,8 @@ export default function MesajlarSayfasi() {
         ascending: true,
 
       });
+
+    if (istekId !== mesajIstekRef.current) return;
 
     if (error) {
 
@@ -689,7 +696,24 @@ export default function MesajlarSayfasi() {
 
       )
 
-      .subscribe();
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "sohbet_gizlenen_mesajlar",
+          filter: `kullanici_id=eq.${kullaniciId}`,
+        },
+        () => {
+          mesajlarOnbellek = null;
+          void mesajlariGetir();
+        }
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          void mesajlariGetir();
+        }
+      });
 
     return () => {
 
@@ -1399,6 +1423,39 @@ export default function MesajlarSayfasi() {
   // ENGELLE / ENGELİ KALDIR
 
   // ==============================
+
+  async function sohbetiSil() {
+    if (!aktifSohbet || !kullaniciId || sohbetSiliniyor) return;
+
+    const sohbetId = aktifSohbet.anahtar;
+
+    if (!window.confirm(
+      "Bu sohbeti silmek istiyor musun?\n\nSohbet geçmişi yalnızca senin hesabından kaldırılacak."
+    )) return;
+
+    setSohbetSiliniyor(true);
+
+    try {
+      const { error } = await supabase.rpc("sohbeti_sil", {
+        p_sohbet_id: sohbetId,
+      });
+
+      if (error) throw error;
+
+      mesajlarOnbellek = null;
+      setMesajlar((onceki) =>
+        onceki.filter((m) => m.sohbet_id !== sohbetId)
+      );
+      setMobilSohbetAcik(false);
+
+      await mesajlariGetir();
+    } catch (error) {
+      console.error("Sohbet silme hatasi:", error);
+      alert("Sohbet silinemedi. Lutfen tekrar dene.");
+    } finally {
+      setSohbetSiliniyor(false);
+    }
+  }
 
   async function engellemeDegistir() {
 
@@ -2464,7 +2521,17 @@ export default function MesajlarSayfasi() {
 
                       </div>
 
-                      {/* ENGELLE */}
+                      <button
+  type="button"
+  onClick={() => void sohbetiSil()}
+  disabled={sohbetSiliniyor}
+  className="inline-flex shrink-0 items-center rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-600 transition hover:bg-red-100 disabled:opacity-50"
+  title="Sohbeti sil"
+>
+  {sohbetSiliniyor ? "Siliniyor..." : "Sohbeti Sil"}
+</button>
+
+{/* ENGELLE */}
 
                       <button
 
