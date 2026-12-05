@@ -70,8 +70,8 @@ export default function SifreYenile() {
       return;
     }
 
-    if (sifre.length < 6) {
-      setMesaj("Şifren en az 6 karakter olmalı.");
+    if (sifre.length < 8) {
+      setMesaj("Şifren en az 8 karakter olmalı.");
       return;
     }
 
@@ -134,7 +134,7 @@ export default function SifreYenile() {
             <input
               type="password"
               required
-              minLength={6}
+              minLength={8}
               value={sifre}
               onChange={(e) => setSifre(e.target.value)}
               placeholder="Yeni şifren"
@@ -145,7 +145,7 @@ export default function SifreYenile() {
             <input
               type="password"
               required
-              minLength={6}
+              minLength={8}
               value={sifreTekrar}
               onChange={(e) => setSifreTekrar(e.target.value)}
               placeholder="Yeni şifreni tekrar yaz"
