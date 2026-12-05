@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useEffect, useState } from "react";
@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
-const SOZLESME_SURUMU = "2026-11-07";
+const SOZLESME_SURUMU = "2026-12-05";
 
 export default function SozlesmeOnayPage() {
   const router = useRouter();
@@ -85,7 +85,7 @@ export default function SozlesmeOnayPage() {
       }
 
       const { error: rpcHatasi } = await supabase.rpc(
-        "sozlesmeyi_kabul_et"
+        "sozlesmeyi_kabul_et_v2", { p_surum: SOZLESME_SURUMU }
       );
 
       if (rpcHatasi) {
@@ -134,7 +134,7 @@ export default function SozlesmeOnayPage() {
 
         <div className="mt-6 space-y-3 text-sm">
           <Link
-            href="/kullanici-sozlesmesi"
+            href="/hukuki/2026-12-05/kullanici-sozlesmesi"
             target="_blank"
             className="block font-semibold text-purple-700 underline"
           >
@@ -142,7 +142,7 @@ export default function SozlesmeOnayPage() {
           </Link>
 
           <Link
-            href="/kvkk"
+            href="/hukuki/2026-12-05/kvkk"
             target="_blank"
             className="block font-semibold text-purple-700 underline"
           >
@@ -150,7 +150,7 @@ export default function SozlesmeOnayPage() {
           </Link>
 
           <Link
-            href="/gizlilik-politikasi"
+            href="/hukuki/2026-12-05/gizlilik-politikasi"
             target="_blank"
             className="block font-semibold text-purple-700 underline"
           >
@@ -167,7 +167,7 @@ export default function SozlesmeOnayPage() {
           />
           <span className="text-sm leading-6 text-gray-700">
             <Link
-              href="/kullanici-sozlesmesi"
+              href="/hukuki/2026-12-05/kullanici-sozlesmesi"
               target="_blank"
               className="font-semibold text-purple-700 underline"
             >
@@ -180,7 +180,7 @@ export default function SozlesmeOnayPage() {
         <p className="mt-4 text-sm leading-6 text-gray-600">
           Kişisel verileriniz hakkında{" "}
           <Link
-            href="/kvkk"
+            href="/hukuki/2026-12-05/kvkk"
             target="_blank"
             className="font-semibold text-purple-700 underline"
           >
@@ -188,7 +188,7 @@ export default function SozlesmeOnayPage() {
           </Link>{" "}
           ve{" "}
           <Link
-            href="/gizlilik-politikasi"
+            href="/hukuki/2026-12-05/gizlilik-politikasi"
             target="_blank"
             className="font-semibold text-purple-700 underline"
           >

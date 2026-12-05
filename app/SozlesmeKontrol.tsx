@@ -1,11 +1,11 @@
-
+﻿
 "use client";
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
-const SOZLESME_SURUMU = "2026-11-07";
+const SOZLESME_SURUMU = "2026-12-05";
 
 const SERBEST_SAYFALAR = [
   "/sozlesme-onay",
@@ -16,6 +16,9 @@ const SERBEST_SAYFALAR = [
   "/kvkk",
   "/gizlilik-politikasi",
   "/kullanici-sozlesmesi",
+  "/hukuki/2026-12-05/kvkk",
+  "/hukuki/2026-12-05/gizlilik-politikasi",
+  "/hukuki/2026-12-05/kullanici-sozlesmesi",
 ];
 
 export default function SozlesmeKontrol() {

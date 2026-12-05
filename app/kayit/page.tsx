@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -212,7 +212,7 @@ export default function KayitPage() {
                 />
                 <span className="text-xs leading-6 text-slate-700 sm:text-sm">
                   <Link
-                    href="/kullanici-sozlesmesi"
+                    href="/hukuki/2026-12-05/kullanici-sozlesmesi"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-bold text-purple-700 underline underline-offset-2"
@@ -226,11 +226,11 @@ export default function KayitPage() {
               <div className="border-t border-purple-100 pt-3">
                 <p className="text-xs leading-6 text-slate-600">
                   Kişisel verilerinizin işlenmesi hakkında{" "}
-                  <Link href="/kvkk" target="_blank" rel="noopener noreferrer" className="font-semibold text-purple-700 underline underline-offset-2">
+                  <Link href="/hukuki/2026-12-05/kvkk" target="_blank" rel="noopener noreferrer" className="font-semibold text-purple-700 underline underline-offset-2">
                     KVKK Aydınlatma Metni
                   </Link>{" "}
                   ve{" "}
-                  <Link href="/gizlilik-politikasi" target="_blank" rel="noopener noreferrer" className="font-semibold text-purple-700 underline underline-offset-2">
+                  <Link href="/hukuki/2026-12-05/gizlilik-politikasi" target="_blank" rel="noopener noreferrer" className="font-semibold text-purple-700 underline underline-offset-2">
                     Gizlilik ve Çerez Politikası
                   </Link>{" "}
                   üzerinden bilgi alabilirsiniz. Bu bilgilendirme açık rıza talebi değildir.
