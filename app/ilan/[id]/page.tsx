@@ -179,7 +179,11 @@ export default async function IlanDetay({
                       ilanId={String(ilan.id)}
                       aliciId={String(ilan.kullanici_id)}
                     />
-                    <TelefonGoster kullaniciId={String(ilan.kullanici_id)} />
+   <TelefonGoster
+  kullaniciId={String(ilan.kullanici_id)}
+  ilanId={Number(ilan.id)}
+  telefonPaylasimiAcik={ilan.telefon_goster === true}
+/>
                   </div>
                 </>
               )}
