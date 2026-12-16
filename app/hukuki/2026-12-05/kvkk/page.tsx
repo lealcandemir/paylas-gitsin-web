@@ -54,7 +54,7 @@ const faaliyetler = [
 
 const reklamFaaliyeti = {
   baslik: "Mobil reklam hizmetleri",
-  veriler: "IP adresi, cihaz ve uygulama bilgileri, reklam tanımlayıcıları, reklam görüntüleme ve etkileşim kayıtları, reklam tercihleri ve teknik teşhis bilgileri.",
+ veriler: "IP adresi, cihaz ve uygulama bilgileri, reklam tanımlayıcıları (iOS cihazlarda takip izni verilmesi halinde IDFA dahil), reklam görüntüleme ve etkileşim kayıtları, reklam tercihleri, Apple ATT takip izni durumu ve teknik teşhis bilgileri.",
   amac: "Mobil uygulamada reklam sunulması, reklam performansının ölçülmesi, reklam güvenliğinin sağlanması ve geçersiz reklam trafiğinin önlenmesi.",
   sebep: "Açık rızanın gerekli olduğu reklam işlemlerinde KVKK m. 5/1; gerekli, ölçülü ve meşru menfaat değerlendirmesi yapılmış güvenlik ve sahtecilik önleme işlemlerinde şartları sağlandığı ölçüde KVKK m. 5/2-f.",
 };

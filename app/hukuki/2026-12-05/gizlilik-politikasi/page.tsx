@@ -60,6 +60,7 @@ const sections = [
       "Reklam hizmeti kapsamında IP adresi, cihaz ve uygulama bilgileri, reklam tanımlayıcıları, reklam görüntüleme ve etkileşim bilgileri ile teknik teşhis kayıtları Google tarafından işlenebilir.",
       "Mobil uygulama kişiselleştirilmemiş reklam talep edecek şekilde yapılandırılmıştır. Kişiselleştirilmemiş reklamlar da reklam ölçümü, güvenlik ve sahtecilik önleme amacıyla belirli teknik verilerin işlenmesini içerebilir.",
       "Reklam izinleri Google User Messaging Platform aracılığıyla yönetilebilir. Kullanıcılar, ilgili tercih formunun mevcut olduğu durumlarda Profil veya Keşfet bölümündeki Reklam Gizlilik Tercihleri alanından tercihlerini değiştirebilir.",
+      "iOS cihazlarda Apple'ın App Tracking Transparency (ATT) mekanizması aracılığıyla kullanıcı takibi için izin talep edilebilir. Kullanıcının izin vermesi halinde reklam tanımlayıcısı (IDFA), reklam sunumu ve reklam performansının ölçülmesi amacıyla kullanılabilir. Takip izni reddedildiğinde IDFA'ya erişilmez ve Apple'ın kuralları kapsamında kullanıcı takibi yapılmamalıdır. Takip izninin reddedilmesi uygulamanın temel işlevlerinin kullanılmasını engellemez. Kullanıcılar takip izinlerini iOS cihazlarında Ayarlar > Gizlilik ve Güvenlik > Takip bölümünden değiştirebilir.",
       "Reklam amaçlı veri işleme için hukuken gerekli izinler, kullanıcı sözleşmesinden bağımsız olarak değerlendirilir. Reklam izninin verilmemesi platformun temel paylaşım işlevlerinin kullanılmasına engel oluşturmaz.",
       "Google tarafından gerçekleştirilen veri işleme faaliyetleri hakkında https://policies.google.com/privacy ve https://policies.google.com/technologies/partner-sites adreslerinden ayrıntılı bilgi alınabilir.",
       "Platformda doğrudan sponsorluk ve tanıtım içerikleri de yayımlanabilir. Ticari elektronik ileti gönderimi için gerekli izinler ayrıca alınır.",
@@ -105,7 +106,7 @@ export default function GizlilikPolitikasiPage() {
           <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600">
             Paylaş Gitsin'de bilgilerinizin nasıl kullanıldığını, hangi içeriklerin görünür olduğunu ve gizlilik tercihlerinizi açıklıyoruz.
           </p>
-          <p className="mt-5 text-xs font-medium text-slate-500">Metin tarihi: 5 Aralık 2026</p>
+          <p className="mt-5 text-xs font-medium text-slate-500">İlk yayın tarihi: 5 Aralık 2026 | Son güncelleme: 16 Aralık 2026</p>
         </header>
         <div className="space-y-9 px-6 py-9 sm:px-10">
           {sections.map((section) => (
