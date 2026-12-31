@@ -58,3 +58,22 @@ next-env.d.ts
 /Ba*lant*
 /app/mesajlar/page-yedek.txt
 /app/test/
+
+# Security and local backups
+*.bak
+*.zip
+*.p8
+*.p12
+*.key
+*.jks
+*.keystore
+credentials.json
+service-account*.json
+/app/test-edge/
+/app/test-hesap-sil/
+/hukuki-metin-arsivi/
+/app.json
+/eas.json
+
+/Gitsin web ilk surum*
+/tore --staged -- eas.json
